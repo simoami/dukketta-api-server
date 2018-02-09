@@ -1,0 +1,49 @@
+{
+  "name": "project",
+  "plural": "projects",
+  "base": "PersistedModel",
+  "idInjection": true,
+  "options": {
+    "validateUpsert": true
+  },
+  "mixins": {
+    "DisableAllMethods": {
+      "expose": [
+        "find",
+        "create",
+        "patchAttributes",
+        "findById",
+        "deleteById",
+        "findOne",
+        "prototype.__get__entities",
+        "prototype.__create__entities",
+        "prototype.__delete__entities",
+        "prototype.__updateById__entities",
+        "prototype.__findById__entities",
+        "prototype.__destroyById__entities",
+        "prototype.__count__entities"
+      ]
+    },
+    "Timestamp": true
+  },
+  "properties": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "description": {
+      "type": "string"
+    }
+  },
+  "validations": [],
+  "relations": {
+    "entities": {
+      "type": "hasMany",
+      "model": "entity",
+      "foreignKey": "projectId",
+      "options": {}
+    }
+  },
+  "acls": [],
+  "methods": {}
+}

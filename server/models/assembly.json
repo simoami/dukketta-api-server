@@ -1,0 +1,35 @@
+{
+  "name": "assembly",
+  "plural": "assemblies",
+  "base": "PersistedModel",
+  "idInjection": true,
+  "options": {
+    "validateUpsert": true
+  },
+  "mixins": {
+    "DisableAllMethods": {
+      "expose": [
+        "find",
+        "create",
+        "patchAttributes",
+        "findById",
+        "deleteById",
+        "findOne"
+      ]
+    },
+    "Timestamp": true
+  },
+  "properties": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "description": {
+      "type": "string"
+    }
+  },
+  "validations": [],
+  "relations": {},
+  "acls": [],
+  "methods": {}
+}

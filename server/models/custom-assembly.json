@@ -1,0 +1,55 @@
+{
+  "name": "custom-assembly",
+  "plural": "custom-assemblies",
+  "base": "PersistedModel",
+  "idInjection": true,
+  "options": {
+    "validateUpsert": true
+  },
+  "mixins": {
+    "DisableAllMethods": {
+      "expose": [
+        "find",
+        "create",
+        "patchAttributes",
+        "findById",
+        "deleteById",
+        "findOne",
+        "prototype.__get__assemblies",
+        "prototype.__create__assemblies",
+        "prototype.__delete__assemblies",
+        "prototype.__updateById__assemblies",
+        "prototype.__findById__assemblies",
+        "prototype.__destroyById__assemblies",
+        "prototype.__count__assemblies"
+      ]
+    },
+    "Timestamp": true
+  },
+  "properties": {
+    "name": {
+      "type": "string",
+      "required": true,
+      "default": "description"
+    },
+    "description": {
+      "type": "string"
+    },
+    "tags": {
+      "type": [
+        "string"
+      ]
+    },
+    "data": {
+      "type": "object"
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "validations": [],
+  "relations": {},
+  "acls": [],
+  "methods": {}
+}

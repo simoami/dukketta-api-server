@@ -1,0 +1,88 @@
+{
+  "name": "user",
+  "plural": "users",
+  "base": "User",
+  "idInjection": true,
+  "options": {
+    "validateUpsert": true
+  },
+  "mixins": {
+    "DisableAllMethods": {
+      "hide": [
+        "exists",
+        "replaceById",
+        "patchOrCreate",
+        "replaceOrCreate",
+        "update",
+        "prototype.verify",
+        "confirm",
+        "count",
+        "findOne",
+        "upsertWithWhere",
+        "createChangeStream",
+        "prototype.__get__accessTokens",
+        "prototype.__create__accessTokens",
+        "prototype.__delete__accessTokens",
+        "prototype.__updateById__accessTokens",
+        "prototype.__findById__accessTokens",
+        "prototype.__destroyById__accessTokens",
+        "prototype.__count__accessTokens"
+      ]
+    },
+    "Timestamp": true
+  },
+  "properties": {
+    "id": {
+      "type": "string",
+      "id": true,
+      "defaultFn": "uuidv4"
+    },
+    "password": {
+      "type": "string",
+      "index": true
+    },
+    "email": {
+      "type": "string",
+      "index": {
+        "unique": true
+      }
+    },
+    "firstName": {
+      "type": "string"
+    },
+    "lastName": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    }
+  },
+  "validations": [],
+  "relations": {
+    "projects": {
+      "type": "hasMany",
+      "model": "project",
+      "foreignKey": "userId",
+      "options": {
+        "disableInclude": true
+      }
+    }
+  },
+  "acls": [{
+    "principalType": "ROLE",
+    "principalId": "$everyone",
+    "permission": "ALLOW",
+    "property": "find"
+  }, {
+    "principalType": "ROLE",
+    "principalId": "$everyone",
+    "permission": "ALLOW",
+    "property": "findOne"
+  }, {
+    "principalType": "ROLE",
+    "principalId": "$everyone",
+    "permission": "ALLOW",
+    "property": "findById"
+  }],
+  "methods": {}
+}

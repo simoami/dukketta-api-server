@@ -1,0 +1,42 @@
+{
+  "name": "apiserver",
+  "version": "1.0.0",
+  "main": "server/server.js",
+  "engines": {
+    "node": ">=4"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "start": "DEBUG=app:* nodemon .",
+    "pretest": "npm run lint",
+    "posttest": "#nsp check"
+  },
+  "dependencies": {
+    "bunyan": "1.8.12",
+    "bunyan-middleware": "0.8.0",
+    "compression": "1.7.1",
+    "cors": "2.8.4",
+    "debug": "3.1.0",
+    "helmet": "3.10.0",
+    "loopback": "3.17.1",
+    "loopback-boot": "2.27.0",
+    "loopback-component-explorer": "5.2.0",
+    "loopback-ds-timestamp-mixin": "3.4.1",
+    "serve-favicon": "2.4.5",
+    "strong-error-handler": "2.3.1"
+  },
+  "devDependencies": {
+    "eslint": "4.16.0",
+    "eslint-config-airbnb-base": "12.1.0",
+    "eslint-config-loopback": "10.0.0",
+    "eslint-plugin-import": "2.8.0",
+    "nodemon": "1.14.11",
+    "nsp": "3.1.0"
+  },
+  "repository": {
+    "type": "",
+    "url": ""
+  },
+  "license": "UNLICENSED",
+  "description": "apiserver"
+}

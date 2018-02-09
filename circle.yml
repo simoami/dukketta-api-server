@@ -1,0 +1,60 @@
+machine:
+  node:
+    version: 6.10.0
+  environment:
+    CLUSTER_NAME: hipsync
+    CLOUDSDK_COMPUTE_ZONE: us-east1-b
+    PROJECT_ID: airy-ripple-98507
+    REGISTRY_URL: us.gcr.io
+    APP_NAME: auth
+    ORG_NAME: hipsync
+    REPO_NAME: $ORG_NAME/$APP_NAME
+    IMAGE_NAME: $REPO_NAME:$CIRCLE_BRANCH
+    REGISTRY_IMAGE_NAME: $REGISTRY_URL/$PROJECT_ID/$APP_NAME
+  services:
+    - docker
+
+general:
+  branches:
+    only:
+      - master
+      - develop
+
+dependencies:
+  cache_directories:
+    - "~/docker"
+  pre:
+    - sudo /opt/google-cloud-sdk/bin/gcloud --quiet components update --version 157.0.0
+    - sudo /opt/google-cloud-sdk/bin/gcloud --quiet components update --version 157.0.0 kubectl
+    - sudo chown -R ubuntu:ubuntu /home/ubuntu/.config
+    - echo $ACCT_AUTH | base64 --decode -i > ${HOME}/service-key.json
+    - gcloud auth activate-service-account --key-file ${HOME}/service-key.json
+    - gcloud config set project $PROJECT_ID
+    - gcloud --quiet config set container/cluster $CLUSTER_NAME
+    - gcloud config set compute/zone ${CLOUDSDK_COMPUTE_ZONE}
+    - gcloud --quiet container clusters get-credentials $CLUSTER_NAME
+  override:
+    # pull image from ecr to cache docker layers for quicker rebuilds
+    # - docker pull $REGISTRY_IMAGE_LATEST; exit 0
+    # - gcloud docker -- pull $REGISTRY_IMAGE_NAME:$CIRCLE_BRANCH-latest
+    #- npm install -g yarn
+    - npm install --silent
+    - if [[ -e ~/docker/image.tar ]]; then docker load -i ~/docker/image.tar; fi
+    - bin/build.sh $APP_NAME
+    - mkdir -p ~/docker; docker save $IMAGE_NAME > ~/docker/image.tar
+
+test:
+  override:
+    - NODE_ENV=testing npm test
+  #post:
+  #- yarn coverage
+
+deployment:
+  dev:
+    branch: develop
+    commands:
+      - bin/deploy.sh $APP_NAME
+  production:
+    branch: master
+    commands:
+      - bin/deploy.sh $APP_NAME

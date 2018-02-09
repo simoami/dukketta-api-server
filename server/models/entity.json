@@ -1,0 +1,53 @@
+{
+  "name": "entity",
+  "plural": "entities",
+  "base": "PersistedModel",
+  "idInjection": true,
+  "options": {
+    "validateUpsert": true
+  },
+  "mixins": {
+    "DisableAllMethods": {
+      "expose": [
+        "find",
+        "create",
+        "patchAttributes",
+        "findById",
+        "deleteById",
+        "findOne",
+        "prototype.__get__assemblies",
+        "prototype.__create__assemblies",
+        "prototype.__delete__assemblies",
+        "prototype.__updateById__assemblies",
+        "prototype.__findById__assemblies",
+        "prototype.__destroyById__assemblies",
+        "prototype.__count__assemblies"
+      ]
+    },
+    "Timestamp": true
+  },
+  "properties": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "description": {
+      "type": "string"
+    },
+    "type": {
+      "type": "enum",
+      "required": true
+    }
+  },
+  "validations": [],
+  "relations": {
+    "": {
+      "type": "hasMany",
+      "model": "assembly",
+      "foreignKey": "entityId",
+      "options": {}
+    }
+  },
+  "acls": [],
+  "methods": {}
+}
