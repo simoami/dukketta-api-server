@@ -9,6 +9,7 @@
   "mixins": {
     "DisableAllMethods": {
       "hide": [
+        "find",
         "exists",
         "replaceById",
         "patchOrCreate",
@@ -53,6 +54,12 @@
     "lastName": {
       "type": "string"
     },
+    "company": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
     "phone": {
       "type": "string"
     }
@@ -80,7 +87,7 @@
     "property": "findOne"
   }, {
     "principalType": "ROLE",
-    "principalId": "$everyone",
+    "principalId": "$authenticated",
     "permission": "ALLOW",
     "property": "findById"
   }],
