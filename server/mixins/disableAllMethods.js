@@ -21,10 +21,7 @@ function reportDisabledMethod(model, methods) {
   const joinedMethods = methods.join(', ');
 
   if (methods.length) {
-    debug(
-      'Remote methods hidden for', model.sharedClass.name, ':',
-      joinedMethods
-    );
+    debug(`HIDE remote methods for Model '${model.sharedClass.name}': ${joinedMethods}`);
   }
 }
 
@@ -42,10 +39,7 @@ function getAclMethods(model) {
     }
   });
   if (authorizedMethods.length) {
-    debug(
-      'Exposing explicit methods', model.sharedClass.name, ':',
-      authorizedMethods.join(',')
-    );
+    debug(`EXPOSE methods for Model '${model.sharedClass.name}': ${authorizedMethods.join(',')}`);
   }
   return authorizedMethods;
 }
@@ -84,7 +78,11 @@ function disableAllExcept(model, methodsToExpose) {
     const methodName = method.name;
 
     if (excludedMethods.indexOf(methodName) === -1) {
-      model.disableRemoteMethod(methodName, true);
+      model.disableRemoteMethodByName(methodName);
+      if (methodName.indexOf('prototype') !== 0) {
+        // cover our bases with prototype method as well
+        model.disableRemoteMethodByName(`prototype.${methodName}`);
+      }
       hiddenMethods.push(methodName);
     }
   }

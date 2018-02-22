@@ -46,10 +46,10 @@
   },
   "assembly": {
     "dataSource": "db",
-    "public": true
+    "public": false
   },
-  "custom-assembly": {
+  "preset-assembly": {
     "dataSource": "db",
-    "public": true
+    "public": false
   }
 }

@@ -1,6 +1,6 @@
 {
-  "name": "custom-assembly",
-  "plural": "custom-assemblies",
+  "name": "preset-assembly",
+  "plural": "preset-assemblies",
   "base": "PersistedModel",
   "idInjection": true,
   "options": {

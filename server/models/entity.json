@@ -9,22 +9,21 @@
   "mixins": {
     "DisableAllMethods": {
       "expose": [
-        "find",
-        "create",
-        "patchAttributes",
         "findById",
-        "deleteById",
-        "findOne",
         "prototype.__get__assemblies",
         "prototype.__create__assemblies",
-        "prototype.__delete__assemblies",
         "prototype.__updateById__assemblies",
         "prototype.__findById__assemblies",
-        "prototype.__destroyById__assemblies",
-        "prototype.__count__assemblies"
+        "prototype.__destroyById__assemblies"
       ]
     },
     "Timestamp": true
+  },
+  "scope": {
+    "include": [
+      "assemblies",
+      "project"
+    ]
   },
   "properties": {
     "name": {
@@ -35,19 +34,37 @@
       "type": "string"
     },
     "type": {
-      "type": "enum",
+      "type": "string",
       "required": true
     }
   },
   "validations": [],
   "relations": {
-    "": {
+    "assemblies": {
       "type": "hasMany",
       "model": "assembly",
       "foreignKey": "entityId",
       "options": {}
+    },
+    "project": {
+      "type": "belongsTo",
+      "model": "project"
     }
   },
-  "acls": [],
+  "acls": [
+    {
+      "principalType": "ROLE",
+      "principalId": "$owner",
+      "permission": "ALLOW",
+      "property": [
+        "findById",
+        "__get__assemblies",
+        "__create__assemblies",
+        "__updateById__assemblies",
+        "__findById__assemblies",
+        "__destroyById__assemblies"
+      ]
+    }
+  ],
   "methods": {}
 }

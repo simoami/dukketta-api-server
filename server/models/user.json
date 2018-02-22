@@ -27,7 +27,9 @@
         "prototype.__updateById__accessTokens",
         "prototype.__findById__accessTokens",
         "prototype.__destroyById__accessTokens",
-        "prototype.__count__accessTokens"
+        "prototype.__count__accessTokens",
+        "prototype.__delete__projects",
+        "prototype.__count__projects"
       ]
     },
     "Timestamp": true
@@ -70,26 +72,42 @@
       "type": "hasMany",
       "model": "project",
       "foreignKey": "userId",
-      "options": {
-        "disableInclude": true
+      "scope": {
+        "include": "entities"
       }
     }
   },
-  "acls": [{
-    "principalType": "ROLE",
-    "principalId": "$everyone",
-    "permission": "ALLOW",
-    "property": "find"
-  }, {
-    "principalType": "ROLE",
-    "principalId": "$everyone",
-    "permission": "ALLOW",
-    "property": "findOne"
-  }, {
-    "principalType": "ROLE",
-    "principalId": "$authenticated",
-    "permission": "ALLOW",
-    "property": "findById"
-  }],
+  "acls": [
+    {
+      "principalType": "ROLE",
+      "principalId": "$everyone",
+      "permission": "ALLOW",
+      "property": "find"
+    },
+    {
+      "principalType": "ROLE",
+      "principalId": "$everyone",
+      "permission": "ALLOW",
+      "property": "findOne"
+    },
+    {
+      "principalType": "ROLE",
+      "principalId": "$authenticated",
+      "permission": "ALLOW",
+      "property": "findById"
+    },
+    {
+      "principalType": "ROLE",
+      "principalId": "$owner",
+      "permission": "ALLOW",
+      "property": [
+        "__get__projects",
+        "__findById__projects",
+        "__create__projects",
+        "__updateById__projects",
+        "__destroyById__projects"
+      ]
+    }
+  ],
   "methods": {}
 }

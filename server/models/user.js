@@ -1,5 +1,5 @@
 // const request = require('request');
-// const debug = require('debug')('app:models:user');
+const debug = require('debug')('app:models:user');
 
 module.exports = (UserModel) => {
   // const debug = require('debug')('app:models:user');
@@ -49,6 +49,7 @@ module.exports = (UserModel) => {
 
   UserModel.observe('before save', (ctx, next) => {
     if (ctx.isNewInstance) {
+      // skip new instance
       return next();
     }
     if (!ctx.where && !ctx.instance) {
@@ -64,6 +65,23 @@ module.exports = (UserModel) => {
     }
 
     return next();
+  });
+
+  // Auto insert a default project on user creation
+
+  UserModel.observe('after save', (ctx, next) => {
+
+    if (!ctx.isNewInstance) {
+      // skip existing users
+      return next();
+    }
+
+    debug('Creating default project for new user', ctx.instance.id);
+    return ctx.instance.projects.create({
+      name: 'Default Project',
+      description: 'Empty project structure',
+      userId: ctx.instance.id
+    }, next);
   });
 
   // Validation Hook

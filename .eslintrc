@@ -1,8 +1,5 @@
 {
   "extends": "airbnb-base",
-  "ecmaFeatures": {
-    "modules": true
-  },
   "env": {
     "browser": false,
     "node": true,

@@ -9,24 +9,21 @@
   "mixins": {
     "DisableAllMethods": {
       "expose": [
-        "find",
-        "create",
-        "patchAttributes",
         "findById",
-        "deleteById",
-        "findOne",
         "prototype.__get__entities",
         "prototype.__create__entities",
-        "prototype.__delete__entities",
         "prototype.__updateById__entities",
         "prototype.__findById__entities",
-        "prototype.__destroyById__entities",
-        "prototype.__count__entities"
+        "prototype.__destroyById__entities"
       ]
     },
     "Timestamp": true
   },
   "properties": {
+    "id": {
+      "type": "number",
+      "id": true
+    },
     "name": {
       "type": "string",
       "required": true
@@ -44,6 +41,20 @@
       "options": {}
     }
   },
-  "acls": [],
+  "acls": [
+    {
+      "principalType": "ROLE",
+      "principalId": "$owner",
+      "permission": "ALLOW",
+      "property": [
+        "findById",
+        "__get__entities",
+        "__create__entities",
+        "__updateById__entities",
+        "__findById__entities",
+        "__destroyById__entities"
+      ]
+    }
+  ],
   "methods": {}
 }
