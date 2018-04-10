@@ -20,7 +20,9 @@
     "helmet": "3.10.0",
     "loopback": "3.17.1",
     "loopback-boot": "2.27.0",
+    "loopback-cascade-delete-mixin": "2.0.0",
     "loopback-component-explorer": "5.2.0",
+    "loopback-connector-dynamodb": "git+https://github.com/codecaptainadmin/loopback-connector-dynamodb.git",
     "loopback-ds-timestamp-mixin": "3.4.1",
     "serve-favicon": "2.4.5",
     "strong-error-handler": "2.3.1"

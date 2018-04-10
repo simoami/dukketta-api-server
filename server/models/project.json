@@ -3,6 +3,7 @@
   "plural": "projects",
   "base": "PersistedModel",
   "idInjection": true,
+  "replaceOnPUT": false,
   "options": {
     "validateUpsert": true
   },
@@ -17,12 +18,19 @@
         "prototype.__destroyById__entities"
       ]
     },
-    "Timestamp": true
+    "Timestamp": true,
+    "CascadeDelete": {
+      "relations": [
+        "entities"
+      ],
+      "deepDelete": true
+    }
   },
   "properties": {
     "id": {
-      "type": "number",
-      "id": true
+      "type": "string",
+      "id": true,
+      "defaultFn": "uuidv4"
     },
     "name": {
       "type": "string",
@@ -42,6 +50,12 @@
     }
   },
   "acls": [
+    {
+      "principalType": "ROLE",
+      "principalId": "$everyone",
+      "permission": "DENY",
+      "property": "*"
+    },
     {
       "principalType": "ROLE",
       "principalId": "$owner",

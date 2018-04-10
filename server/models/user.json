@@ -32,7 +32,13 @@
         "prototype.__count__projects"
       ]
     },
-    "Timestamp": true
+    "Timestamp": true,
+    "CascadeDelete": {
+      "relations": [
+        "projects"
+      ],
+      "deepDelete": true
+    }
   },
   "properties": {
     "id": {
@@ -78,12 +84,6 @@
     }
   },
   "acls": [
-    {
-      "principalType": "ROLE",
-      "principalId": "$everyone",
-      "permission": "ALLOW",
-      "property": "find"
-    },
     {
       "principalType": "ROLE",
       "principalId": "$everyone",

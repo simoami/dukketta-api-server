@@ -3,22 +3,28 @@
   "plural": "assemblies",
   "base": "PersistedModel",
   "idInjection": true,
+  "replaceOnPUT": false,
   "options": {
     "validateUpsert": true
   },
   "mixins": {
     "DisableAllMethods": {
       "expose": [
-        "create",
-        "patchAttributes",
         "findById",
-        "deleteById",
-        "findOne"
+        "create",
+        "replace",
+        "patchAttributes",
+        "deleteById"
       ]
     },
     "Timestamp": true
   },
   "properties": {
+    "id": {
+      "type": "string",
+      "id": true,
+      "defaultFn": "uuidv4"
+    },
     "name": {
       "type": "string",
       "required": true
@@ -28,18 +34,35 @@
     }
   },
   "validations": [],
-  "relations": {},
+  "relations": {
+    "user": {
+      "type": "belongsTo",
+      "model": "user",
+      "foreignKey": "userId"
+    }
+  },
   "acls": [
+    {
+      "principalType": "ROLE",
+      "principalId": "$everyone",
+      "permission": "DENY",
+      "property": "*"
+    },
+    {
+      "principalType": "ROLE",
+      "principalId": "$authenticated",
+      "permission": "ALLOW",
+      "property": "create"
+    },
     {
       "principalType": "ROLE",
       "principalId": "$owner",
       "permission": "ALLOW",
       "property": [
-        "create",
+        "findById",
         "patchAttributes",
         "findById",
-        "deleteById",
-        "findOne"
+        "deleteById"
       ]
     }
   ],

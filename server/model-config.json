@@ -6,50 +6,51 @@
     ],
     "mixins": [
       "loopback/server/mixins",
+      "../node_modules/loopback-cascade-delete-mixin",
       "./mixins"
     ]
   },
   "user": {
-    "dataSource": "db",
+    "dataSource": "nosql",
     "public": true
   },
   "User": {
-    "dataSource": "db",
+    "dataSource": "nosql",
     "public": false
   },
   "AccessToken": {
-    "dataSource": "db",
+    "dataSource": "nosql",
     "public": false
   },
   "ACL": {
-    "dataSource": "db",
+    "dataSource": "nosql",
     "public": false
   },
   "RoleMapping": {
-    "dataSource": "db",
+    "dataSource": "nosql",
     "public": false,
     "options": {
       "strictObjectIDCoercion": true
     }
   },
   "Role": {
-    "dataSource": "db",
+    "dataSource": "nosql",
     "public": false
   },
   "project": {
-    "dataSource": "db",
+    "dataSource": "nosql",
     "public": true
   },
   "entity": {
-    "dataSource": "db",
+    "dataSource": "nosql",
     "public": true
   },
   "assembly": {
-    "dataSource": "db",
-    "public": false
+    "dataSource": "nosql",
+    "public": true
   },
   "preset-assembly": {
-    "dataSource": "db",
+    "dataSource": "nosql",
     "public": false
   }
 }

@@ -44,6 +44,25 @@ module.exports = (UserModel) => {
   // Add stats to returned users
 
 
+  // UserModel.getProjectEntities = (projectId) => {
+  //
+  //   Customer.deleteById = function(id, cb) {
+  //     Customer.update({id: id}, {deleted: true}, cb);
+  //   }
+  //
+  // };
+
+  // UserModel.beforeRemote('getTokens', (ctx, user, next) => {
+  //   if (ctx.req.accessToken.userId !== ctx.args.userId)  {
+  //     const err = new Error();
+  //     err.statusCode = 401;
+  //     err.code = 'AUTHORIZATION_REQUIRED'
+  //     next(err);
+  //   }
+  //   else {
+  //     next();
+  //   }
+  // });
 
   // Strip off protected properties from overrides
 
