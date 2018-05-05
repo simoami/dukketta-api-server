@@ -1,0 +1,243 @@
+const request = require('request');
+const Promise = require('bluebird');
+const statusCodes = require('node-status-codes');
+
+module.exports = function(Flow) {
+
+  Promise.promisifyAll(request);
+
+  // Validations
+  Flow.validatesInclusionOf('type', { in: ['inflow', 'outflow'] });
+  Flow.validatesInclusionOf('cashFlow', { in: ['operating', 'investing', 'financing'], message: 'is not allowed' });
+  Flow.validatesInclusionOf('profitLoss', { in: ['direct', 'indirect', 'other', 'taxes', 'afterTax', 'dividends'], message: 'is not allowed' });
+  Flow.validatesInclusionOf('balanceSheet', { in: ['assets', 'liabilities', 'equity', 'retained-earnings'], message: 'is not allowed' });
+  Flow.validatesLengthOf('name', { min: 1, max: 80 });
+  Flow.validatesLengthOf('description', { min: 1, max: 255 });
+
+  // Method Implementation
+
+  Flow._findById = (id) => {
+    const options = {
+      json: true,
+      headers: {
+        'content-type': 'application/json'
+      }
+    };
+    return request.getAsync(`https://testapi.dukketta.com/api/v1/flows/${id}`, options)
+      .then((res) => {
+        if (res.statusCode >= 300) {
+          return errorResponse(res.statusCode);
+        }
+        return mapDataToModel(res.body);
+      });
+  };
+
+  Flow._create = (model) => {
+    const options = {
+      json: mapModelToData(model),
+      headers: {
+        'content-type': 'application/json'
+      }
+    };
+    return request.postAsync(`https://testapi.dukketta.com/api/v1/assemblies/${model.assemblyId}/flows`, options)
+      .then((res) => {
+        if (res.statusCode >= 300) {
+          return errorResponse(res.statusCode);
+        }
+        return mapDataToModel(res.body);
+      });
+  };
+
+  Flow._updateById = (id, model) => {
+    model.id = id;
+    const options = {
+      json: mapModelToData(model),
+      headers: {
+        'content-type': 'application/json'
+      }
+    };
+    return request.putAsync(`https://testapi.dukketta.com/api/v1/flows/${id}`, options)
+      .then((res) => {
+        if (res.statusCode >= 300) {
+          return errorResponse(res.statusCode);
+        }
+        return mapDataToModel(res.body);
+      });
+  };
+
+  Flow._deleteById = (id) => {
+    const options = {
+      json: true,
+      headers: {
+        'content-type': 'application/json'
+      }
+    };
+    return request.deleteAsync(`https://testapi.dukketta.com/api/v1/flows/${id}`, options)
+      .then((res) => {
+        if (res.statusCode >= 300) {
+          return errorResponse(res.statusCode);
+        }
+        return mapDataToModel(res.body);
+      });
+  };
+
+
+  // Rest Remoting Definitions
+
+  Flow.remoteMethod('_findById', {
+    "accepts": [
+      {
+        "arg": "id",
+        "type": "string",
+        "http": {
+          "source": "path"
+        }
+      }
+    ],
+    "returns": {
+      "root": true,
+      "type": "flow"
+    },
+    "http": {
+      "verb": "get",
+      "path": "/:id"
+    }
+  });
+
+  Flow.remoteMethod('_create', {
+    "accepts": [
+      {
+        "arg": "data",
+        "type": "object",
+        "http": {
+          "source": "body"
+        }
+      }
+    ],
+    "returns": {
+      "root": true,
+      "type": "flow"
+    },
+    "http": {
+      "verb": "post",
+      "path": "/"
+    }
+  });
+
+  Flow.remoteMethod('_updateById', {
+    "accepts": [
+      {
+        "arg": "id",
+        "type": "string",
+        "http": {
+          "source": "path"
+        }
+      },
+      {
+        "arg": "data",
+        "type": "object",
+        "http": {
+          "source": "body"
+        }
+      }
+    ],
+    "returns": {
+      "root": true,
+      "type": "flow"
+    },
+    "http": {
+      "verb": "put",
+      "path": "/:id"
+    }
+  });
+
+  Flow.remoteMethod('_deleteById', {
+    "accepts": [
+      {
+        "arg": "id",
+        "type": "string",
+        "http": {
+          "source": "path"
+        }
+      }
+    ],
+    "returns": {
+      "root": true,
+      "type": "flow"
+    },
+    "http": {
+      "verb": "delete",
+      "path": "/:id"
+    }
+  });
+
+  // Hooks
+
+  Flow.observe('before save', (ctx, next) => {
+    const fkBelongToName = 'userId';
+    const hasOwnerRelation = !!ctx.Model.definition.properties[fkBelongToName];
+    if (!hasOwnerRelation) {
+      return next();
+    }
+    const currentUserId = ctx.options.accessToken.userId;
+    // Enforce current userId to prevent unauthorized changes
+    const suppliedUserId = ctx.data ? ctx.data[fkBelongToName] : ctx.instance[fkBelongToName];
+    if (!suppliedUserId) {
+      // user id not supplied. force assign current user
+      if (ctx.data) {
+        ctx.data[fkBelongToName] = currentUserId;
+      } else {
+        ctx.instance[fkBelongToName] = currentUserId;
+      }
+    } else if (suppliedUserId !== currentUserId) {
+      const err = new Error();
+      err.statusCode = 401;
+      err.message = 'Supplied userId reference does not match the current user';
+      err.code = 'AUTHORIZATION_REQUIRED';
+      return next(err);
+    }
+    return next();
+  });
+
+  function errorResponse(status) {
+    const err = new Error(statusCodes[status]);
+    err.statusCode = status;
+    return Promise.reject(err);
+  }
+
+  function mapDataToModel(data) {
+    if (!data) {
+      return data;
+    }
+    const model = {};
+    model.id = data.id;
+    model.name = data.name;
+    model.description = data.description;
+    model.type = data.type;
+    model.cashFlow = data.cashFlow;
+    model.profitLoss = data.profitLoss;
+    model.balanceSheet = data.balanceSheet;
+    model.assemblyId = data.assembly_id;
+    // model.userId = data.user_id;
+    model.sortOrder = data.sortOrder;
+    return model;
+  }
+  function mapModelToData(model) {
+    if (!model) {
+      return model;
+    }
+    const data = {};
+    data.id = model.id;
+    data.name = model.name;
+    data.description = model.description;
+    data.type = model.type;
+    data.years = '20';
+    data.cashFlow = model.cashFlow;
+    data.profitLoss = model.profitLoss;
+    data.balanceSheet = model.balanceSheet;
+    data.assembly_id = model.assemblyId;
+    // data.user_id = model.userId;
+    data.sortOrder = model.sortOrder;
+    return data;
+  }
+};

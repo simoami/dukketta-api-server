@@ -52,5 +52,9 @@
   "preset-assembly": {
     "dataSource": "nosql",
     "public": false
+  },
+  "flow": {
+    "dataSource": "db",
+    "public": true
   }
 }

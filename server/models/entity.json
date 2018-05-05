@@ -3,10 +3,10 @@
   "plural": "entities",
   "base": "PersistedModel",
   "idInjection": true,
-  "replaceOnPUT": false,
   "options": {
     "validateUpsert": true
   },
+  "replaceOnPUT": false,
   "mixins": {
     "DisableAllMethods": {
       "expose": [

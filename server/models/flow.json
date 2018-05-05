@@ -1,0 +1,93 @@
+{
+  "name": "flow",
+  "plural": "flows",
+  "base": "Model",
+  "idInjection": true,
+  "options": {
+    "validateUpsert": true
+  },
+  "properties": {
+    "id": {
+      "type": "string",
+      "id": true,
+      "defaultFn": "uuidv4"
+    },
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "description": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string",
+      "required": true
+    },
+    "cashFlow": {
+      "type": "string",
+      "required": true
+    },
+    "profitLoss": {
+      "type": "string",
+      "required": true
+    },
+    "balanceSheet": {
+      "type": "string",
+      "required": true
+    },
+    "unitPrice": {
+      "type": "number",
+      "default": 0
+    },
+    "initialQuantity": {
+      "type": "number",
+      "default": 0
+    },
+    "assetUsefulLife": {
+      "type": "number",
+      "default": 0
+    },
+    "sortOrder": {
+      "type": "number",
+      "default": 0
+    }
+  },
+  "validations": [],
+  "relations": {
+    "assembly": {
+      "type": "belongsTo",
+      "model": "assembly",
+      "foreignKey": "assemblyId"
+    },
+    "user": {
+      "type": "belongsTo",
+      "model": "user",
+      "foreignKey": "userId"
+    }
+  },
+  "acls": [
+    {
+      "principalType": "ROLE",
+      "principalId": "$everyone",
+      "permission": "DENY",
+      "property": "*"
+    },
+    {
+      "principalType": "ROLE",
+      "principalId": "$authenticated",
+      "permission": "ALLOW",
+      "property": "_create"
+    },
+    {
+      "principalType": "ROLE",
+      "principalId": "$owner",
+      "permission": "ALLOW",
+      "property": [
+        "_findById",
+        "_updateById",
+        "_deleteById"
+      ]
+    }
+  ],
+  "methods": {}
+}
