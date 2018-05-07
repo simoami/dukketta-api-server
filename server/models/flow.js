@@ -85,89 +85,89 @@ module.exports = function(Flow) {
   // Rest Remoting Definitions
 
   Flow.remoteMethod('_findById', {
-    "accepts": [
+    'accepts': [
       {
-        "arg": "id",
-        "type": "string",
-        "http": {
-          "source": "path"
+        'arg': 'id',
+        'type': 'string',
+        'http': {
+          'source': 'path'
         }
       }
     ],
-    "returns": {
-      "root": true,
-      "type": "flow"
+    'returns': {
+      'root': true,
+      'type': 'flow'
     },
-    "http": {
-      "verb": "get",
-      "path": "/:id"
+    'http': {
+      'verb': 'get',
+      'path': '/:id'
     }
   });
 
   Flow.remoteMethod('_create', {
-    "accepts": [
+    'accepts': [
       {
-        "arg": "data",
-        "type": "object",
-        "http": {
-          "source": "body"
+        'arg': 'data',
+        'type': 'object',
+        'http': {
+          'source': 'body'
         }
       }
     ],
-    "returns": {
-      "root": true,
-      "type": "flow"
+    'returns': {
+      'root': true,
+      'type': 'flow'
     },
-    "http": {
-      "verb": "post",
-      "path": "/"
+    'http': {
+      'verb': 'post',
+      'path': '/'
     }
   });
 
   Flow.remoteMethod('_updateById', {
-    "accepts": [
+    'accepts': [
       {
-        "arg": "id",
-        "type": "string",
-        "http": {
-          "source": "path"
+        'arg': 'id',
+        'type': 'string',
+        'http': {
+          'source': 'path'
         }
       },
       {
-        "arg": "data",
-        "type": "object",
-        "http": {
-          "source": "body"
+        'arg': 'data',
+        'type': 'object',
+        'http': {
+          'source': 'body'
         }
       }
     ],
-    "returns": {
-      "root": true,
-      "type": "flow"
+    'returns': {
+      'root': true,
+      'type': 'flow'
     },
-    "http": {
-      "verb": "put",
-      "path": "/:id"
+    'http': {
+      'verb': 'put',
+      'path': '/:id'
     }
   });
 
   Flow.remoteMethod('_deleteById', {
-    "accepts": [
+    'accepts': [
       {
-        "arg": "id",
-        "type": "string",
-        "http": {
-          "source": "path"
+        'arg': 'id',
+        'type': 'string',
+        'http': {
+          'source': 'path'
         }
       }
     ],
-    "returns": {
-      "root": true,
-      "type": "flow"
+    'returns': {
+      'root': true,
+      'type': 'flow'
     },
-    "http": {
-      "verb": "delete",
-      "path": "/:id"
+    'http': {
+      'verb': 'delete',
+      'path': '/:id'
     }
   });
 

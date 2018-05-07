@@ -1,23 +1,10 @@
 {
   "name": "assembly",
   "plural": "assemblies",
-  "base": "PersistedModel",
+  "base": "Model",
   "idInjection": true,
   "options": {
     "validateUpsert": true
-  },
-  "replaceOnPUT": false,
-  "mixins": {
-    "DisableAllMethods": {
-      "expose": [
-        "findById",
-        "create",
-        "replace",
-        "patchAttributes",
-        "deleteById"
-      ]
-    },
-    "Timestamp": true
   },
   "properties": {
     "id": {
@@ -52,17 +39,17 @@
       "principalType": "ROLE",
       "principalId": "$authenticated",
       "permission": "ALLOW",
-      "property": "create"
+      "property": "_create"
     },
     {
       "principalType": "ROLE",
-      "principalId": "$owner",
+      "principalId": "$authenticated",
       "permission": "ALLOW",
       "property": [
-        "findById",
-        "patchAttributes",
-        "findById",
-        "deleteById"
+        "_find",
+        "_findById",
+        "_updateById",
+        "_deleteById"
       ]
     }
   ],

@@ -1,4 +1,220 @@
+const request = require('request');
+const Promise = require('bluebird');
+const common = require('../lib/common');
+
 module.exports = (Assembly) => {
+
+  Promise.promisifyAll(request);
+
+  Assembly.validatesLengthOf('name', { min: 1, max: 80 });
+  Assembly.validatesLengthOf('description', { min: 1, max: 255 });
+
+  // Method Implementation
+
+  Assembly._find = (entityId) => {
+    const options = {
+      json: true,
+      headers: {
+        'content-type': 'application/json'
+      }
+    };
+    return request.getAsync(`https://testapi.dukketta.com/api/v1/entities/${entityId}`, options)
+      .then((res) => {
+        if (res.statusCode >= 300) {
+          return common.errorResponse(res.statusCode);
+        }
+        return (res.body || []).map(v => Assembly.mapDataToModel(v));
+      });
+  };
+
+
+  Assembly._findById = (id) => {
+    const options = {
+      json: true,
+      headers: {
+        'content-type': 'application/json'
+      }
+    };
+    return request.getAsync(`https://testapi.dukketta.com/api/v1/assemblies/${id}`, options)
+      .then((res) => {
+        if (res.statusCode >= 300) {
+          return common.errorResponse(res.statusCode);
+        }
+        return Assembly.mapDataToModel(res.body);
+      });
+  };
+
+  Assembly._create = (data, req) => {
+    const model = Object.assign({}, data);
+    model.userId = common.getUserId(req);
+
+    const options = {
+      json: Assembly.mapModelToData(model),
+      headers: {
+        'content-type': 'application/json'
+      }
+    };
+    return request.postAsync('https://testapi.dukketta.com/api/v1/assemblies', options)
+      .then((res) => {
+        if (res.statusCode >= 300) {
+          return common.errorResponse(res.statusCode);
+        }
+        return Assembly.mapDataToModel(res.body);
+      });
+  };
+
+  Assembly._updateById = (id, data, req) => {
+    const model = Object.assign({}, data);
+    model.id = id;
+    model.userId = common.getUserId(req);
+
+    const options = {
+      json: Assembly.mapModelToData(model),
+      headers: {
+        'content-type': 'application/json'
+      }
+    };
+    return request.putAsync(`https://testapi.dukketta.com/api/v1/assemblies/${id}`, options)
+      .then((res) => {
+        if (res.statusCode >= 300) {
+          return common.errorResponse(res.statusCode);
+        }
+        return Assembly.mapDataToModel(res.body);
+      });
+  };
+
+  Assembly._deleteById = (id) => {
+    const options = {
+      json: true,
+      headers: {
+        'content-type': 'application/json'
+      }
+    };
+    return request.deleteAsync(`https://testapi.dukketta.com/api/v1/assemblies/${id}`, options)
+      .then((res) => {
+        if (res.statusCode >= 300) {
+          return common.errorResponse(res.statusCode);
+        }
+        return res;
+      });
+  };
+
+  // Rest Remoting Definitions
+
+  Assembly.remoteMethod('_find', {
+    'accepts': [
+      {
+        'arg': 'entityId',
+        'type': 'string',
+        'http': {
+          'source': 'query'
+        }
+      }
+    ],
+    'returns': {
+      'root': true,
+      'type': ['assembly']
+    },
+    'http': {
+      'verb': 'get',
+      'path': '/'
+    }
+  });
+
+  Assembly.remoteMethod('_findById', {
+    'accepts': [
+      {
+        'arg': 'id',
+        'type': 'string',
+        'http': {
+          'source': 'path'
+        }
+      }
+    ],
+    'returns': {
+      'root': true,
+      'type': 'assembly'
+    },
+    'http': {
+      'verb': 'get',
+      'path': '/:id'
+    }
+  });
+
+  Assembly.remoteMethod('_create', {
+    'accepts': [
+      {
+        'arg': 'data',
+        'type': 'object',
+        'http': {
+          'source': 'body'
+        }
+      },
+      {
+        'arg': 'req',
+        'type': 'object',
+        'http': {
+          'source': 'req'
+        }
+      }
+    ],
+    'returns': {
+      'root': true,
+      'type': 'assembly'
+    },
+    'http': {
+      'verb': 'post',
+      'path': '/'
+    }
+  });
+
+  Assembly.remoteMethod('_updateById', {
+    'accepts': [
+      {
+        'arg': 'id',
+        'type': 'string',
+        'http': {
+          'source': 'path'
+        }
+      },
+      {
+        'arg': 'data',
+        'type': 'object',
+        'http': {
+          'source': 'body'
+        }
+      }
+    ],
+    'returns': {
+      'root': true,
+      'type': 'assembly'
+    },
+    'http': {
+      'verb': 'put',
+      'path': '/:id'
+    }
+  });
+
+  Assembly.remoteMethod('_deleteById', {
+    'accepts': [
+      {
+        'arg': 'id',
+        'type': 'string',
+        'http': {
+          'source': 'path'
+        }
+      }
+    ],
+    'returns': {
+      'root': true,
+      'type': 'assembly'
+    },
+    'http': {
+      'verb': 'delete',
+      'path': '/:id'
+    }
+  });
+
 
   Assembly.observe('before save', (ctx, next) => {
     const fkBelongToName = 'userId';
@@ -25,4 +241,36 @@ module.exports = (Assembly) => {
     }
     return next();
   });
+
+
+  Assembly.mapDataToModel = (data) => {
+    if (!data) {
+      return data;
+    }
+    const model = {};
+    model.id = data.id;
+    model.name = data.name;
+    model.description = data.description;
+    model.entityId = data.entity_id;
+    model.userId = data.user_id;
+    model.createdAt = data.created_at;
+    model.updatedAt = data.updated_at;
+    return model;
+  };
+
+  Assembly.mapModelToData = (model) => {
+    if (!model) {
+      return model;
+    }
+    const data = {};
+    data.id = model.id;
+    data.name = model.name;
+    data.description = model.description || model.name;
+    data.entity_id = model.entityId;
+    data.user_id = model.userId;
+    data.created_at = model.createdAt;
+    data.updated_at = model.updatedAt;
+    return data;
+  };
+
 };

@@ -46,7 +46,7 @@
     "public": true
   },
   "assembly": {
-    "dataSource": "nosql",
+    "dataSource": null,
     "public": true
   },
   "preset-assembly": {
