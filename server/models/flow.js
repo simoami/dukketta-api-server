@@ -1,6 +1,6 @@
 const request = require('request');
 const Promise = require('bluebird');
-const statusCodes = require('node-status-codes');
+const common = require('../lib/common');
 
 module.exports = function(Flow) {
 
@@ -26,15 +26,15 @@ module.exports = function(Flow) {
     return request.getAsync(`https://testapi.dukketta.com/api/v1/flows/${id}`, options)
       .then((res) => {
         if (res.statusCode >= 300) {
-          return errorResponse(res.statusCode);
+          return common.errorResponse(res.statusCode);
         }
-        return mapDataToModel(res.body);
+        return Flow.mapDataToModel(res.body);
       });
   };
 
   Flow._create = (model) => {
     const options = {
-      json: mapModelToData(model),
+      json: Flow.mapModelToData(model),
       headers: {
         'content-type': 'application/json'
       }
@@ -42,16 +42,16 @@ module.exports = function(Flow) {
     return request.postAsync(`https://testapi.dukketta.com/api/v1/assemblies/${model.assemblyId}/flows`, options)
       .then((res) => {
         if (res.statusCode >= 300) {
-          return errorResponse(res.statusCode);
+          return common.errorResponse(res.statusCode);
         }
-        return mapDataToModel(res.body);
+        return Flow.mapDataToModel(res.body);
       });
   };
 
   Flow._updateById = (id, model) => {
     model.id = id;
     const options = {
-      json: mapModelToData(model),
+      json: Flow.mapModelToData(model),
       headers: {
         'content-type': 'application/json'
       }
@@ -59,9 +59,9 @@ module.exports = function(Flow) {
     return request.putAsync(`https://testapi.dukketta.com/api/v1/flows/${id}`, options)
       .then((res) => {
         if (res.statusCode >= 300) {
-          return errorResponse(res.statusCode);
+          return common.errorResponse(res.statusCode);
         }
-        return mapDataToModel(res.body);
+        return Flow.mapDataToModel(res.body);
       });
   };
 
@@ -75,9 +75,9 @@ module.exports = function(Flow) {
     return request.deleteAsync(`https://testapi.dukketta.com/api/v1/flows/${id}`, options)
       .then((res) => {
         if (res.statusCode >= 300) {
-          return errorResponse(res.statusCode);
+          return common.errorResponse(res.statusCode);
         }
-        return mapDataToModel(res.body);
+        return Flow.mapDataToModel(res.body);
       });
   };
 
@@ -199,13 +199,7 @@ module.exports = function(Flow) {
     return next();
   });
 
-  function errorResponse(status) {
-    const err = new Error(statusCodes[status]);
-    err.statusCode = status;
-    return Promise.reject(err);
-  }
-
-  function mapDataToModel(data) {
+  Flow.mapDataToModel = (data) => {
     if (!data) {
       return data;
     }
@@ -221,8 +215,9 @@ module.exports = function(Flow) {
     // model.userId = data.user_id;
     model.sortOrder = data.sortOrder;
     return model;
-  }
-  function mapModelToData(model) {
+  };
+
+  Flow.mapModelToData = (model) => {
     if (!model) {
       return model;
     }
@@ -239,5 +234,5 @@ module.exports = function(Flow) {
     // data.user_id = model.userId;
     data.sortOrder = model.sortOrder;
     return data;
-  }
+  };
 };
