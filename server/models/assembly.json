@@ -49,7 +49,8 @@
         "_find",
         "_findById",
         "_updateById",
-        "_deleteById"
+        "_deleteById",
+        "find_Flows"
       ]
     }
   ],

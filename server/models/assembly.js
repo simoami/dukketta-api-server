@@ -1,6 +1,7 @@
 const request = require('request');
 const Promise = require('bluebird');
 const common = require('../lib/common');
+const app = require('../server');
 
 module.exports = (Assembly) => {
 
@@ -98,6 +99,27 @@ module.exports = (Assembly) => {
         return res;
       });
   };
+
+  Assembly.find_Flows = (assemblyId) => {
+
+    const { Flow } = app.models;
+    const options = {
+      json: true,
+      headers: {
+        'content-type': 'application/json'
+      }
+    };
+
+    return request.getAsync(`https://testapi.dukketta.com/api/v1/assemblies/${assemblyId}/flows`, options)
+      .then((res) => {
+        if (res.statusCode >= 300) {
+          return common.errorResponse(res.statusCode);
+        }
+        return (res.body || []).map(v => Flow.mapDataToModel(v));
+      });
+  };
+
+
 
   // Rest Remoting Definitions
 
@@ -215,6 +237,25 @@ module.exports = (Assembly) => {
     }
   });
 
+  Assembly.remoteMethod('find_Flows', {
+    'accepts': [
+      {
+        'arg': 'id',
+        'type': 'string',
+        'http': {
+          'source': 'path'
+        }
+      }
+    ],
+    'returns': {
+      'root': true,
+      'type': ['flow']
+    },
+    'http': {
+      'verb': 'get',
+      'path': '/:id/flows'
+    }
+  });
 
   Assembly.observe('before save', (ctx, next) => {
     const fkBelongToName = 'userId';
@@ -265,7 +306,7 @@ module.exports = (Assembly) => {
     const data = {};
     data.id = model.id;
     data.name = model.name;
-    data.description = model.description || model.name;
+    data.description = model.description;
     data.entity_id = model.entityId;
     data.user_id = model.userId;
     data.created_at = model.createdAt;
