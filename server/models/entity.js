@@ -19,15 +19,15 @@ module.exports = (Entity) => {
       }
     };
 
-    return request.getAsync(`https://testapi.dukketta.com/api/v1/entities/${entityId}`, options)
+    const promise = request.getAsync(`https://testapi.dukketta.com/api/v1/entities/${entityId}`, options)
       .then((res) => {
         if (res.statusCode >= 300) {
           return common.errorResponse(res.statusCode);
         }
         return (res.body || []).map(v => Assembly.mapDataToModel(v));
       });
+      return promise.map(appendFlows);
   };
-
 
   Entity.findById_Assemblies = (id, assemblyId) => {
 
@@ -293,5 +293,18 @@ module.exports = (Entity) => {
     }
     return next();
   });
+
+  // Functions
+
+  function appendFlows(assembly) {
+
+    const { Assembly } = app.models;
+    return Assembly
+      .find_Flows(assembly.id)
+      .then((flows) => {
+        assembly.flows = flows;
+        return assembly;
+      });
+  }
 
 };
