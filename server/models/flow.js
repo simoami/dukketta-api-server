@@ -1,6 +1,7 @@
 const request = require('request');
 const Promise = require('bluebird');
 const common = require('../lib/common');
+const app = require('../server');
 
 module.exports = function(Flow) {
 
@@ -78,6 +79,46 @@ module.exports = function(Flow) {
           return common.errorResponse(res.statusCode);
         }
         return Flow.mapDataToModel(res.body);
+      });
+  };
+
+  Flow.get_Pricing = (id) => {
+
+    const { FlowPricing } = app.models;
+
+    const options = {
+      json: true,
+      headers: {
+        'content-type': 'application/json'
+      }
+    };
+
+    return request.getAsync(`https://testapi.dukketta.com/api/v1/flows/${id}/pricing`, options)
+      .then((res) => {
+        if (res.statusCode >= 300) {
+          return common.errorResponse(res.statusCode);
+        }
+        return FlowPricing.mapDataToModel(res.body);
+      });
+  };
+
+  Flow.update_Pricing = (id, body) => {
+
+    const { FlowPricing } = app.models;
+
+    const options = {
+      json: FlowPricing.mapModelToData(body),
+      headers: {
+        'content-type': 'application/json'
+      }
+    };
+
+    return request.postAsync(`https://testapi.dukketta.com/api/v1/flows/${id}/pricing`, options)
+      .then((res) => {
+        if (res.statusCode >= 300) {
+          return common.errorResponse(res.statusCode);
+        }
+        return FlowPricing.mapDataToModel(res.body);
       });
   };
 
@@ -171,6 +212,55 @@ module.exports = function(Flow) {
     }
   });
 
+  Flow.remoteMethod('get_Pricing', {
+    'description': 'Get flow pricing metadata',
+    'accepts': [
+      {
+        'arg': 'id',
+        'type': 'string',
+        'http': {
+          'source': 'path'
+        }
+      }
+    ],
+    'returns': {
+      'root': true,
+      'type': 'flow-pricing'
+    },
+    'http': {
+      'verb': 'get',
+      'path': '/:id/pricing'
+    }
+  });
+
+  Flow.remoteMethod('update_Pricing', {
+    'description': 'Update flow pricing',
+    'accepts': [
+      {
+        'arg': 'id',
+        'type': 'string',
+        'http': {
+          'source': 'path'
+        }
+      },
+      {
+        'arg': 'data',
+        'type': 'flow-pricing',
+        'http': {
+          'source': 'body'
+        }
+      }
+    ],
+    'returns': {
+      'root': true,
+      'type': 'flow-pricing'
+    },
+    'http': {
+      'verb': 'put',
+      'path': '/:id/pricing'
+    }
+  });
+
   // Hooks
 
   Flow.observe('before save', (ctx, next) => {
@@ -214,7 +304,7 @@ module.exports = function(Flow) {
     model.assemblyId = data.assembly_id;
     // model.userId = data.user_id;
     model.sortOrder = data.sortOrder;
-    return model;
+    return new Flow(model);
   };
 
   Flow.mapModelToData = (model) => {

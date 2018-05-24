@@ -1,0 +1,31 @@
+{
+  "name": "flow-pricing",
+  "base": "Model",
+  "properties": {
+    "cash": {
+      "type": [
+        "number"
+      ],
+      "required": true,
+      "default": []
+    },
+    "recognition": {
+      "type": [
+        "number"
+      ],
+      "required": true,
+      "default": []
+    },
+    "invoice": {
+      "type": [
+        "number"
+      ],
+      "default": []
+    }
+  },
+  "hidden": ["id"],
+  "validations": [],
+  "relations": {},
+  "acls": [],
+  "methods": {}
+}

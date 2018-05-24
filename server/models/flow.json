@@ -80,7 +80,9 @@
         "_create",
         "_findById",
         "_updateById",
-        "_deleteById"
+        "_deleteById",
+        "get_Pricing",
+        "update_Pricing"
       ]
     }
   ],

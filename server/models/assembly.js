@@ -296,7 +296,7 @@ module.exports = (Assembly) => {
     model.userId = data.user_id;
     model.createdAt = data.created_at;
     model.updatedAt = data.updated_at;
-    return model;
+    return new Assembly(model);
   };
 
   Assembly.mapModelToData = (model) => {

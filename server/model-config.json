@@ -56,5 +56,9 @@
   "flow": {
     "dataSource": "db",
     "public": true
+  },
+  "flow-pricing": {
+    "dataSource": null,
+    "public": false
   }
 }

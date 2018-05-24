@@ -15,13 +15,11 @@
         "replace",
         "patchAttributes",
         "deleteById",
-
         "find_Assemblies",
         "findById_Assemblies",
         "create_Assemblies",
         "updateById_Assemblies",
         "deleteById_Assemblies",
-
         "prototype.__get__assemblies",
         "prototype.__create__assemblies",
         "prototype.__updateById__assemblies",
@@ -95,14 +93,13 @@
       "property": [
         "create",
         "findById",
+        "patchAttributes",
         "deleteById",
-
         "find_Assemblies",
         "findById_Assemblies",
         "create_Assemblies",
         "updateById_Assemblies",
         "deleteById_Assemblies",
-
         "__get__assemblies",
         "__create__assemblies",
         "__updateById__assemblies",
