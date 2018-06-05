@@ -1,7 +1,7 @@
 FROM node:carbon-alpine
 
 # Global NPM dependencies
-RUN npm install pm2 -g
+# RUN npm install pm2 -g
 
 # Prepare workspace
 RUN mkdir -p /usr/src/app
@@ -33,4 +33,4 @@ USER node
 
 EXPOSE 3000
 
-CMD ["sh", "-c", "pm2-docker start --env $NODE_ENV process.yml"]
+CMD ["sh", "-c", "node server/server.js"]
