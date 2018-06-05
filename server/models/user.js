@@ -1,5 +1,5 @@
 // const request = require('request');
-const debug = require('debug')('app:models:user');
+// const debug = require('debug')('app:models:user');
 
 module.exports = (UserModel) => {
   // const debug = require('debug')('app:models:user');
@@ -37,6 +37,11 @@ module.exports = (UserModel) => {
     message: 'Username already exists',
     allowBlank: true,
     allowNull: true
+  });
+  UserModel.validatesUniquenessOf('email', {
+    message: 'email already exists',
+    allowBlank: false,
+    allowNull: false
   });
 
   // Remote method after hooks
@@ -88,7 +93,7 @@ module.exports = (UserModel) => {
 
   // Auto insert a default project on user creation
 
-  UserModel.observe('after save', (ctx, next) => {
+/*  UserModel.observe('after save', (ctx, next) => {
 
     if (!ctx.isNewInstance) {
       // skip existing users
@@ -102,6 +107,7 @@ module.exports = (UserModel) => {
       userId: ctx.instance.id
     }, next);
   });
+*/
 
   // Validation Hook
 
