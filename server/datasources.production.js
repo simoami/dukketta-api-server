@@ -1,6 +1,11 @@
 module.exports = {
-  'nosql': {
-    'name': 'nosql',
-    'connector': 'dynamodb'
+  nosqlDS: {
+    host: process.env.MONGO_HOST || 'localhost',
+    port: process.env.MONGODB_PORT || 27017,
+    database: process.env.MONGODB_DATABASE || 'dukketta',
+    user: process.env.MONGODB_USER || 'dukketta-user',
+    password: process.env.MONGODB_PASSWORD || '***REMOVED***',
+    name: 'nosqlDS',
+    connector: 'mongodb'
   }
 };

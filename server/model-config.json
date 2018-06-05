@@ -11,38 +11,38 @@
     ]
   },
   "user": {
-    "dataSource": "nosql",
+    "dataSource": "nosqlDS",
     "public": true
   },
   "User": {
-    "dataSource": "nosql",
+    "dataSource": "db",
     "public": false
   },
   "AccessToken": {
-    "dataSource": "nosql",
+    "dataSource": "nosqlDS",
     "public": false
   },
   "ACL": {
-    "dataSource": "nosql",
+    "dataSource": "nosqlDS",
     "public": false
   },
   "RoleMapping": {
-    "dataSource": "nosql",
+    "dataSource": "nosqlDS",
     "public": false,
     "options": {
       "strictObjectIDCoercion": true
     }
   },
   "Role": {
-    "dataSource": "nosql",
+    "dataSource": "nosqlDS",
     "public": false
   },
   "project": {
-    "dataSource": "nosql",
+    "dataSource": "nosqlDS",
     "public": true
   },
   "entity": {
-    "dataSource": "nosql",
+    "dataSource": "nosqlDS",
     "public": true
   },
   "assembly": {
@@ -50,7 +50,7 @@
     "public": false
   },
   "preset-assembly": {
-    "dataSource": "nosql",
+    "dataSource": "db",
     "public": false
   },
   "flow": {

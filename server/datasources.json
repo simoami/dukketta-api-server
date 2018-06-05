@@ -4,27 +4,14 @@
     "localStorage": "n",
     "connector": "memory"
   },
-  "nosql": {
-    "port": 4567,
-    "name": "nosql",
-    "connector": "dynamodb",
-    "profile": "localdev",
-    "dynamoApiVersion": "2012-08-10",
-    "accessKeyId": "abcde",
-    "secretAccessKey": "abcde",
-    "region": "us-west-2",
-    "endpoint": "http://localhost:4567",
-    "credentials": "memory",
-    "inMemoryCredentials": {
-      "accessKeyId": "abcde",
-      "secretAccessKey": "abcde"
-    }
-  },
-  "nosql_qa": {
-    "name": "nosql_qa",
-    "connector": "dynamodb",
-    "region": "us-west-2",
-    "credentials": "iamrole"
+  "nosqlDS": {
+    "host": "localhost",
+    "port": 27017,
+    "database": "dukketta",
+    "user": "dukketta-user",
+    "password": "",
+    "name": "nosqlDS",
+    "connector": "mongodb"
   },
   "emailDs": {
     "name": "emailDs",
