@@ -1,7 +1,7 @@
-FROM node:6.10.0-alpine
+FROM node:carbon-alpine
 
 # Global NPM dependencies
-RUN npm install pm2 -g && npm cache clean
+RUN npm install pm2 -g
 
 # Prepare workspace
 RUN mkdir -p /usr/src/app
@@ -13,15 +13,24 @@ ARG HOST
 ENV HOST ${HOST:-0.0.0.0}
 ARG PORT
 ENV PORT ${PORT:-3000}
+ARG MONGODB_HOST
+ENV MONGODB_PORT ${MONGODB_PORT:-27017}
+ARG MONGODB_DATABASE
+ENV MONGODB_DATABASE ${MONGODB_DATABASE:-dukketta}
+ARG MONGODB_USER
+ENV MONGODB_USER ${MONGODB_USER:-dukketta-user}
+ARG MONGODB_PASSWORD
+ENV MONGODB_PASSWORD ${MONGODB_PASSWORD}
 
 # Downstream dependency install
 COPY package.json /usr/src/app/
 RUN npm install --only=prod
 RUN if [ "$NODE_ENV" != "production" ]; then npm install --only=dev; fi
-RUN npm cache clean
 
 COPY . /usr/src/app
 RUN chown -R node:node /usr/src/app/
 USER node
 
-CMD ["sh", "-c", "pm2-docker start --auto-exit --env $NODE_ENV process.yml"]
+EXPOSE 3000
+
+CMD ["sh", "-c", "pm2-docker start --env $NODE_ENV process.yml"]
