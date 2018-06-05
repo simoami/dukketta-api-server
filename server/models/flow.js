@@ -301,11 +301,12 @@ module.exports = function(Flow) {
     model.cashFlow = data.cashFlow;
     model.profitLoss = data.profitLoss;
     model.balanceSheet = data.balanceSheet;
-    model.unitPrice = data.unitPrice;
-    model.initialQuantity = data.initialQuantity;
+    model.unitPrice = data.unitPrice || 0;
+    model.initialQuantity = data.initialQuantity || 0;
+    model.assetUsefulLife = data.assetUsefulLife || 0;
     model.assemblyId = data.assembly_id;
     // model.userId = data.user_id;
-    model.sortOrder = data.sortOrder;
+    model.sortOrder = data.sortOrder || 0;
     return new Flow(model);
   };
 
@@ -314,19 +315,22 @@ module.exports = function(Flow) {
       return model;
     }
     const data = {};
-    data.id = model.id;
+    if (model.id) {
+      data.id = model.id;
+    }
     data.name = model.name;
     data.description = model.description;
     data.type = model.type;
-    data.years = '20';
     data.cashFlow = model.cashFlow;
     data.profitLoss = model.profitLoss;
     data.balanceSheet = model.balanceSheet;
-    data.unitPrice = model.unitPrice;
-    data.initialQuantity = model.initialQuantity;
+    data.unitPrice = model.unitPrice || 0;
+    data.initialQuantity = model.initialQuantity || 0;
+    data.assetUsefulLife = model.assetUsefulLife || 0;
     data.assembly_id = model.assemblyId;
     // data.user_id = model.userId;
-    data.sortOrder = model.sortOrder;
+    data.years = '20';
+    data.sortOrder = model.sortOrder || 0;
     return data;
   };
 };
