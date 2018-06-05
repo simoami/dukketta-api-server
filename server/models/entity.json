@@ -52,6 +52,9 @@
       "required": true
     }
   },
+  "scope": {
+    "order": "createdAt ASC"
+  },
   "validations": [],
   "relations": {
     "assemblies": {

@@ -40,6 +40,9 @@
       "type": "string"
     }
   },
+  "scope": {
+    "order": "createdAt ASC"
+  },
   "validations": [],
   "relations": {
     "entities": {
