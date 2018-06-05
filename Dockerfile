@@ -33,4 +33,4 @@ USER node
 
 EXPOSE 3000
 
-CMD ["sh", "-c", "node server/server.js"]
+CMD ["node", "server/server.js"]
