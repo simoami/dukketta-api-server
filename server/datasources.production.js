@@ -1,10 +1,10 @@
 module.exports = {
   nosqlDS: {
-    host: process.env.MONGODB_HOST || 'localhost',
+    host: process.env.MONGODB_HOST || 'mdb.dukketta.com',
     port: process.env.MONGODB_PORT || 27017,
     database: process.env.MONGODB_DATABASE || 'dukketta',
     user: process.env.MONGODB_USER || 'dukketta-user',
-    password: process.env.MONGODB_PASSWORD || '***REMOVED***',
+    password: process.env.MONGODB_PASSWORD || '',
     name: 'nosqlDS',
     connector: 'mongodb'
   }
