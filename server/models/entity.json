@@ -32,7 +32,8 @@
   "scope": {
     "include": [
       "project"
-    ]
+    ],
+    "order": "createdAt ASC"
   },
   "properties": {
     "id": {
@@ -51,9 +52,6 @@
       "type": "string",
       "required": true
     }
-  },
-  "scope": {
-    "order": "createdAt ASC"
   },
   "validations": [],
   "relations": {
