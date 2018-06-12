@@ -10,7 +10,7 @@ module.exports = function(Flow) {
   // Validations
   Flow.validatesInclusionOf('type', { in: ['inflow', 'outflow'] });
   Flow.validatesInclusionOf('cashFlow', { in: ['operating', 'investing', 'financing'], message: 'is not allowed' });
-  Flow.validatesInclusionOf('profitLoss', { in: ['direct', 'indirect', 'other', 'taxes', 'afterTax', 'dividends'], message: 'is not allowed' });
+  Flow.validatesInclusionOf('profitLoss', { in: ['direct', 'indirect', 'interest', 'other', 'taxes', 'dividends', 'none'], message: 'is not allowed' });
   Flow.validatesInclusionOf('balanceSheet', { in: ['assets', 'liabilities', 'equity', 'retained-earnings'], message: 'is not allowed' });
   Flow.validatesLengthOf('name', { min: 1, max: 80 });
   Flow.validatesLengthOf('description', { min: 1, max: 255 });
