@@ -1,0 +1,39 @@
+{
+  "name": "flow-growth",
+  "base": "Model",
+  "properties": {
+    "priceGrowthValues": {
+      "type": [
+        "number"
+      ],
+      "required": true,
+      "default": []
+    },
+    "priceGrowthType": {
+      "type": [
+        "string"
+      ],
+      "required": true,
+      "default": []
+    },
+    "quantityGrowthValues": {
+      "type": [
+        "number"
+      ],
+      "required": true,
+      "default": []
+    },
+    "quantityGrowthType": {
+      "type": [
+        "string"
+      ],
+      "required": true,
+      "default": []
+    }
+  },
+  "hidden": ["id"],
+  "validations": [],
+  "relations": {},
+  "acls": [],
+  "methods": {}
+}

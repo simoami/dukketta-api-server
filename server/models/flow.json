@@ -82,7 +82,9 @@
         "_updateById",
         "_deleteById",
         "get_Pricing",
-        "update_Pricing"
+        "update_Pricing",
+        "get_Growth",
+        "update_Growth"
       ]
     }
   ],

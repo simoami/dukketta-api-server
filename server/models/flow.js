@@ -122,6 +122,80 @@ module.exports = function(Flow) {
       });
   };
 
+  Flow.get_Growth = (id) => {
+
+    const { FlowGrowth } = app.models;
+
+    const options = {
+      json: true,
+      headers: {
+        'content-type': 'application/json'
+      }
+    };
+
+    return Promise.props({
+      price: request.getAsync(`https://testapi.dukketta.com/api/v1/flows/${id}/forecasting/growth/price`, options),
+      quantity: request.getAsync(`https://testapi.dukketta.com/api/v1/flows/${id}/forecasting/growth/quantity`, options),
+      properties: Flow._findById(id)
+    })
+      .then((res) => {
+        if (res.price.statusCode >= 300) {
+          return common.errorResponse(res.price.statusCode);
+        }
+        if (res.quantity.statusCode >= 300) {
+          return common.errorResponse(res.quantity.statusCode);
+        }
+        const merged = Object.assign(Object.assign({}, res.price.body), res.quantity.body);
+
+        // dynamically calculate the price and quantity totals
+        return FlowGrowth.regenerateValues(merged, res.properties.unitPrice, res.properties.initialQuantity);
+      })
+      .then(data => FlowGrowth.mapDataToModel(data));
+  };
+
+  Flow.update_Growth = (id, body) => {
+
+    const { FlowGrowth } = app.models;
+
+    const data = FlowGrowth.mapModelToData(body);
+    const options1 = {
+      json: {
+        priceGrowthValues: data.priceGrowthValues,
+        priceGrowthType: data.priceGrowthType
+      },
+      headers: {
+        'content-type': 'application/json'
+      }
+    };
+    const options2 = {
+      json: {
+        quantityGrowthValues: data.quantityGrowthValues,
+        quantityGrowthType: data.quantityGrowthType
+      },
+      headers: {
+        'content-type': 'application/json'
+      }
+    };
+
+    Promise.props({
+      price: request.postAsync(`https://testapi.dukketta.com/api/v1/flows/${id}/forecasting/growth/price`, options1),
+      quantity: request.postAsync(`https://testapi.dukketta.com/api/v1/flows/${id}/forecasting/growth/quantity`, options2),
+      properties: Flow._findById(id)
+    })
+      .then((res) => {
+        if (res.price.statusCode >= 300) {
+          return common.errorResponse(res.price.statusCode);
+        }
+        if (res.quantity.statusCode >= 300) {
+          return common.errorResponse(res.quantity.statusCode);
+        }
+        const merged = Object.assign(Object.assign({}, res.price.body), res.quantity.body);
+
+        // dynamically calculate the price and quantity totals
+        return FlowGrowth.regenerateValues(merged, res.properties.unitPrice, res.properties.initialQuantity);
+      })
+      .then(data => FlowGrowth.mapDataToModel(data));
+  };
 
   // Rest Remoting Definitions
 
@@ -261,6 +335,55 @@ module.exports = function(Flow) {
     }
   });
 
+  Flow.remoteMethod('get_Growth', {
+    'description': 'Get flow growth',
+    'accepts': [
+      {
+        'arg': 'id',
+        'type': 'string',
+        'http': {
+          'source': 'path'
+        }
+      }
+    ],
+    'returns': {
+      'root': true,
+      'type': 'flow-growth'
+    },
+    'http': {
+      'verb': 'get',
+      'path': '/:id/growth'
+    }
+  });
+
+  Flow.remoteMethod('update_Growth', {
+    'description': 'Update flow growth',
+    'accepts': [
+      {
+        'arg': 'id',
+        'type': 'string',
+        'http': {
+          'source': 'path'
+        }
+      },
+      {
+        'arg': 'data',
+        'type': 'flow-growth',
+        'http': {
+          'source': 'body'
+        }
+      }
+    ],
+    'returns': {
+      'root': true,
+      'type': 'flow-growth'
+    },
+    'http': {
+      'verb': 'put',
+      'path': '/:id/growth'
+    }
+  });
+
   // Hooks
 
   Flow.observe('before save', (ctx, next) => {
@@ -329,7 +452,7 @@ module.exports = function(Flow) {
     data.assetUsefulLife = model.assetUsefulLife || 0;
     data.assembly_id = model.assemblyId;
     // data.user_id = model.userId;
-    data.years = '20';
+    data.years = '1';
     data.sortOrder = model.sortOrder || 0;
     return data;
   };
