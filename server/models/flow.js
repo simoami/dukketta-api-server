@@ -177,7 +177,7 @@ module.exports = function(Flow) {
       }
     };
 
-    Promise.props({
+    return Promise.props({
       price: request.postAsync(`https://testapi.dukketta.com/api/v1/flows/${id}/forecasting/growth/price`, options1),
       quantity: request.postAsync(`https://testapi.dukketta.com/api/v1/flows/${id}/forecasting/growth/quantity`, options2),
       properties: Flow._findById(id)
