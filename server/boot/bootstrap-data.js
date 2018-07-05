@@ -1,9 +1,8 @@
-const debug = require('debug')('app:boot:bootstrapData');
+// const debug = require('debug')('app:boot:bootstrapData');
 
-module.exports = (server) => {
+module.exports = (/* server */) => {
 
-  return;
-
+/*
   const { Role, RoleMapping, User } = server.models;
   if (server.get('env') === 'production') {
     return;
@@ -46,5 +45,6 @@ module.exports = (server) => {
       });
     });
   });
+*/
 
 };

@@ -150,7 +150,7 @@ module.exports = function(Flow) {
         // dynamically calculate the price and quantity totals
         return FlowGrowth.regenerateValues(merged, res.properties.unitPrice, res.properties.initialQuantity);
       })
-      .then(data => FlowGrowth.mapDataToModel(data));
+      .then(d => FlowGrowth.mapDataToModel(d));
   };
 
   Flow.update_Growth = (id, body) => {
@@ -194,7 +194,7 @@ module.exports = function(Flow) {
         // dynamically calculate the price and quantity totals
         return FlowGrowth.regenerateValues(merged, res.properties.unitPrice, res.properties.initialQuantity);
       })
-      .then(data => FlowGrowth.mapDataToModel(data));
+      .then(d => FlowGrowth.mapDataToModel(d));
   };
 
   // Rest Remoting Definitions
