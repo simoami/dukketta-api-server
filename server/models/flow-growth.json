@@ -1,6 +1,9 @@
 {
   "name": "flow-growth",
   "base": "Model",
+  "hidden": [
+    "id"
+  ],
   "properties": {
     "priceGrowthValues": {
       "type": [
@@ -31,7 +34,6 @@
       "default": []
     }
   },
-  "hidden": ["id"],
   "validations": [],
   "relations": {},
   "acls": [],

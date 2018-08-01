@@ -1,6 +1,9 @@
 {
   "name": "flow-pricing",
   "base": "Model",
+  "hidden": [
+    "id"
+  ],
   "properties": {
     "cash": {
       "type": [
@@ -23,7 +26,6 @@
       "default": []
     }
   },
-  "hidden": ["id"],
   "validations": [],
   "relations": {},
   "acls": [],

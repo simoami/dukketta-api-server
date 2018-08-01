@@ -19,6 +19,7 @@
     "cors": "2.8.4",
     "debug": "3.1.0",
     "helmet": "3.10.0",
+    "joi": "13.4.0",
     "loopback": "3.17.1",
     "loopback-boot": "2.27.0",
     "loopback-cascade-delete-mixin": "2.0.0",

@@ -3,7 +3,7 @@ const Promise = require('bluebird');
 const common = require('../lib/common');
 const app = require('../server');
 
-module.exports = function(Flow) {
+module.exports = (Flow) => {
 
   Promise.promisifyAll(request);
 
@@ -423,7 +423,9 @@ module.exports = function(Flow) {
     model.type = data.type;
     model.cashFlow = data.cashFlow;
     model.profitLoss = data.profitLoss;
+    model.profitLossSubcategory = data.profitLossSubcategory;
     model.balanceSheet = data.balanceSheet;
+    model.balanceSheetSubcategory = data.balanceSheetSubcategory;
     model.unitPrice = data.unitPrice || 0;
     model.initialQuantity = data.initialQuantity || 0;
     model.assetUsefulLife = data.assetUsefulLife || 0;
@@ -446,7 +448,9 @@ module.exports = function(Flow) {
     data.type = model.type;
     data.cashFlow = model.cashFlow;
     data.profitLoss = model.profitLoss;
+    data.profitLossSubcategory = model.profitLossSubcategory;
     data.balanceSheet = model.balanceSheet;
+    data.balanceSheetSubcategory = model.balanceSheetSubcategory;
     data.unitPrice = model.unitPrice || 0;
     data.initialQuantity = model.initialQuantity || 0;
     data.assetUsefulLife = model.assetUsefulLife || 0;

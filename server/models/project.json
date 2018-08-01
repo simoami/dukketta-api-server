@@ -26,6 +26,9 @@
       "deepDelete": true
     }
   },
+  "scope": {
+    "order": "createdAt ASC"
+  },
   "properties": {
     "id": {
       "type": "string",
@@ -39,9 +42,6 @@
     "description": {
       "type": "string"
     }
-  },
-  "scope": {
-    "order": "createdAt ASC"
   },
   "validations": [],
   "relations": {
