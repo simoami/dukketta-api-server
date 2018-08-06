@@ -1,7 +1,16 @@
 // const request = require('request');
 // const debug = require('debug')('app:models:user');
+const Promise = require('bluebird');
+const sgMail = require('@sendgrid/mail');
+const app = require('../server');
+
 
 module.exports = (UserModel) => {
+
+  const sgConfig = app.get('sendgrid');
+  sgMail.setApiKey(sgConfig.key);
+  sgMail.setSubstitutionWrappers('{{', '}}');
+
   // const debug = require('debug')('app:models:user');
 
   // const emailRe = /^([a-zA-Z0-9_\-.]+)@([a-zA-Z0-9_\-.]+)\.([a-zA-Z]{2,})$/;
@@ -44,9 +53,41 @@ module.exports = (UserModel) => {
     allowNull: false
   });
 
-  // Remote method after hooks
 
-  // Add stats to returned users
+  // user exists custom api call fet per mi
+  UserModel.isRegistered = (username) => {
+
+    if (!username) {
+      return Promise.reject(new Error('username field is required'));
+    }
+    return UserModel.findOne({
+        where: {
+          or: [
+            { username: username },
+            { email: username }
+          ]
+        }
+    })
+      .then(user => !!user);
+  };
+
+  UserModel.remoteMethod('isRegistered', {
+    accepts: [
+      {
+        arg: 'username',
+        type: 'string',
+        http: {
+          source: 'path'
+        },
+        description: 'user\'s username or email'
+      }
+    ],
+    returns: { root: true, type: 'boolean' },
+    http: { verb: 'get', 'path': '/:username/exists' },
+    description: 'Checks for a registered user by username or email'
+  });
+
+  // Remote method after hooks
 
 
   // UserModel.getProjectEntities = (projectId) => {
@@ -162,21 +203,40 @@ module.exports = (UserModel) => {
   // ref: https://github.com/strongloop/loopback-example-user-management/blob/master/common/models/user.js
 
   // send password reset link when requested
-  UserModel.on('resetPasswordRequest', ( /* info */ ) => {
-    // const url = 'http://' + config.host + ':' + config.port + '/reset-password';
-    // const html = `Click <a href="' + url + '?access_token=${info.accessToken.id}">here</a> to reset your password`;
-    //
-    // User.app.models.Email.send({
-    //   to: info.email,
-    //   from: info.email,
-    //   subject: 'Password reset',
-    //   html: html
-    // }, (err) => {
-    //   if (err) {
-    //     return console.log('> error sending password reset email');
-    //   }
-    //   console.log('> sending password reset email to:', info.email);
-    // });
+  UserModel.on('resetPasswordRequest', (info) => {
+
+    const publicUrl = app.get('publicUrl');
+    const passwordResetUrl = app.get('passwordResetUrl');
+    const url = `${publicUrl}${passwordResetUrl}?access_token=${info.accessToken.id}`;
+    const fullName = `${info.user.firstName} ${info.user.lastName}`;
+
+    const msg = {
+      to: {
+        name: fullName,
+        email: info.email
+      },
+      from: {
+        name: 'Dukketta',
+        email: 'noreply@dukketta.com'
+      },
+      html: ' ',
+      templateId: 'd-f76afd1ed74a431a92fb3573ffbb6be8',
+      dynamicTemplateData: {
+        fname: info.user.firstName,
+        lname: info.user.lastName,
+        link: url,
+        subject: 'Password Reset',
+        typeOfAction: 'password reset'
+      },
+      category: 'transactional'
+    };
+    sgMail.send(msg)
+      .then(() => {
+        app.log(`[Email] Password Reset sent to ${fullName} <${info.email}> with token: ${info.accessToken.id}`);
+      })
+      .catch((error) => {
+        app.log.error('[Email] Error sending Password Reset', error.toString());
+      });
   });
 
   // render UI page after password change

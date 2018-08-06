@@ -18,5 +18,8 @@
       "limit": "100kb"
     },
     "cors": false
-  }
+  },
+  "publicUrl": "https://localhost:3000",
+  "passwordResetUrl": "/#/reset-password",
+  "sendgrid": {}
 }

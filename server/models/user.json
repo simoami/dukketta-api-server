@@ -5,7 +5,8 @@
   "idInjection": true,
   "options": {
     "validateUpsert": true,
-    "caseSensitiveEmail": false
+    "caseSensitiveEmail": false,
+    "restrictResetPasswordTokenScope": true
   },
   "mixins": {
     "DisableAllMethods": {
@@ -91,6 +92,18 @@
       "principalId": "$everyone",
       "permission": "ALLOW",
       "property": "findOne"
+    },
+    {
+      "principalType": "ROLE",
+      "principalId": "$everyone",
+      "permission": "ALLOW",
+      "property": "logout"
+    },
+    {
+      "principalType": "ROLE",
+      "principalId": "$everyone",
+      "permission": "ALLOW",
+      "property": "isRegistered"
     },
     {
       "principalType": "ROLE",
