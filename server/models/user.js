@@ -121,14 +121,15 @@ module.exports = (UserModel) => {
       return next();
     }
 
-    // protect the following properties from change
-    if (ctx.data) {
-      delete ctx.data.password;
-    } else {
-      const user = ctx.instance;
-      user.password = undefined;
+    // prevent  password prop change, unless calling setPassword (via password reset)
+    if (!ctx.options.setPassword) {
+      if (ctx.data) {
+        delete ctx.data.password;
+      } else {
+        const user = ctx.instance;
+        user.password = undefined;
+      }
     }
-
     return next();
   });
 
@@ -237,26 +238,6 @@ module.exports = (UserModel) => {
       .catch((error) => {
         app.log.error('[Email] Error sending Password Reset', error.toString());
       });
-  });
-
-  // render UI page after password change
-  UserModel.afterRemote('changePassword', ( /* context, user, next */ ) => {
-    // context.res.render('response', {
-    //   title: 'Password changed successfully',
-    //   content: 'Please login again with new password',
-    //   redirectTo: '/',
-    //   redirectToLinkText: 'Log in'
-    // });
-  });
-
-  // render UI page after password reset
-  UserModel.afterRemote('setPassword', ( /* context, user, next */ ) => {
-    // context.res.render('response', {
-    //   title: 'Password reset success',
-    //   content: 'Your password has been reset successfully',
-    //   redirectTo: '/',
-    //   redirectToLinkText: 'Log in'
-    // });
   });
 
 };
