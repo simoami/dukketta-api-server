@@ -133,7 +133,47 @@ module.exports = (UserModel) => {
     return next();
   });
 
-  // Auto insert a default project on user creation
+  UserModel.observe('after save', (ctx, next) => {
+
+    if (ctx.isNewInstance) {
+      // skip new instance
+      return next();
+    }
+    if (ctx.options.setPassword) {
+
+      const user = ctx.instance;
+      const fullName = `${user.firstName} ${user.lastName}`;
+
+      const msg = {
+        to: {
+          name: fullName,
+          email: user.email
+        },
+        from: {
+          name: 'Dukketta',
+          email: 'noreply@dukketta.com'
+        },
+        html: ' ',
+        templateId: 'd-7e1fa92a827d4edaa80513d446bf3ecc',
+        dynamicTemplateData: {
+          fname: user.firstName,
+          lname: user.lastName,
+          subject: 'Your password has changed'
+        },
+        category: 'transactional'
+      };
+      sgMail.send(msg)
+        .then(() => {
+          app.log(`[Email] Password Change notification sent to ${fullName} <${user.email}>`);
+        })
+        .catch((error) => {
+          app.log.error('[Email] Error sending Password Change notification', error.toString());
+        });
+    }
+    return next();
+  });
+
+    // Auto insert a default project on user creation
 
 /*  UserModel.observe('after save', (ctx, next) => {
 
@@ -226,7 +266,7 @@ module.exports = (UserModel) => {
         fname: info.user.firstName,
         lname: info.user.lastName,
         link: url,
-        subject: 'Password Reset',
+        subject: 'Reset Your Password',
         typeOfAction: 'password reset'
       },
       category: 'transactional'
