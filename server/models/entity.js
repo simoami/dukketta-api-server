@@ -267,7 +267,6 @@ module.exports = (Entity) => {
 
   // Model Hooks
 
-
   Entity.observe('before save', (ctx, next) => {
     const fkBelongToName = 'userId';
     const hasOwnerRelation = !!ctx.Model.definition.properties[fkBelongToName];
@@ -294,7 +293,22 @@ module.exports = (Entity) => {
     return next();
   });
 
-  // Functions
+  Entity.afterRemote('create', (ctx, inst, next) => {
+
+    // Create the default assembly after Create Entity, if requested.
+    if (inst.createDefaultAssembly) {
+      Entity
+        .create_Assemblies(inst.id, {
+          name: 'Default',
+          description: ''
+        }, ctx.req)
+        .then(() => next());
+      return;
+    }
+    next();
+  });
+
+    // Functions
 
   function appendFlows(assembly) {
 
