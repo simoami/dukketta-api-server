@@ -20,6 +20,8 @@
     "cors": false
   },
   "publicUrl": "https://localhost:3000",
+  "publicServerUrl": "http://localhost:5000",
   "passwordResetUrl": "/#/reset-password",
+  "verifiedUrl": "/#/verified",
   "sendgrid": {}
 }
