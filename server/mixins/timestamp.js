@@ -57,14 +57,33 @@ module.exports = (Model, bootOptions = {}) => {
       return;
     }
 
-    // update timestamp
-    if (ctx.isNewInstance) {
-      debug('%s.%s before save: %s', ctx.Model.modelName, options.updatedAt, ctx.instance.id);
-      ctx.instance[options.createdAt] = new Date();
+    if (ctx.instance) {
+      debug(
+        '%s.%s before save: %s',
+        ctx.Model.modelName,
+        options.updatedAt,
+        ctx.instance.id
+      );
+      ctx.instance[options.updatedAt] = new Date();
     } else {
-      debug('%s.%s before update matching %j', ctx.Model.pluralModelName, options.updatedAt, ctx.where);
+      debug(
+        '%s.%s before update matching %j',
+        ctx.Model.pluralModelName,
+        options.updatedAt,
+        ctx.where
+      );
       ctx.data[options.updatedAt] = new Date();
     }
+
+    // const isNewInstance = !ctx.instance;
+    // // update timestamp
+    // if (isNewInstance) {
+    //   debug('%s.%s before save: %s', ctx.Model.modelName, options.updatedAt, ctx.instance.id);
+    //   ctx.instance[options.createdAt] = new Date();
+    // } else {
+    //   debug('%s.%s before update matching %j', ctx.Model.pluralModelName, options.updatedAt, ctx.where);
+    //   ctx.data[options.updatedAt] = new Date();
+    // }
 
     // Update the user info
     const { accessToken } = ctx.options;
@@ -73,12 +92,11 @@ module.exports = (Model, bootOptions = {}) => {
       return;
     }
 
-    if (ctx.isNewInstance) {
+    if (ctx.instance) {
       ctx.instance[options.createdBy] = accessToken.userId;
     } else {
       ctx.data[options.updatedBy] = accessToken.userId;
     }
-
     next();
   });
 
