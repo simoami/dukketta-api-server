@@ -41,6 +41,12 @@
     },
     "description": {
       "type": "string"
+    },
+    "year": {
+      "type": "number"
+    },
+    "currency": {
+      "type": "string"
     }
   },
   "validations": [],
