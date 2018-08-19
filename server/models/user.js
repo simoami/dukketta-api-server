@@ -71,6 +71,55 @@ module.exports = (UserModel) => {
       .then(user => !!user);
   };
 
+  UserModel.verifyEmail = (userId) => {
+    return UserModel.findById(userId)
+      .then((user) => {
+        if (!user) {
+          const err = new Error(`User not found: ${userId}`);
+          err.statusCode = 404;
+          err.code = 'USER_NOT_FOUND';
+          return Promise.reject(err);
+        }
+        if (user.emailVerified) {
+          const err = new Error(`User ${userId} is already verified`);
+          err.statusCode = 400;
+          err.code = 'USER_ALREADY_VERIFIED';
+          return Promise.reject(err);
+        }
+        return verifyUser(user);
+      });
+  };
+
+  UserModel.confirmEmail = (userId, token) => {
+
+    return UserModel.findById(userId)
+      .then((user) => {
+        let err;
+        if (!user) {
+          err = new Error(`User not found: ${userId}`);
+          err.statusCode = 404;
+          err.code = 'USER_NOT_FOUND';
+          return Promise.reject(err);
+        }
+        if (user.emailVerified) {
+          err = new Error(`User ${userId} is already verified`);
+          err.statusCode = 400;
+          err.code = 'USER_ALREADY_VERIFIED';
+          return Promise.reject(err);
+        }
+        if (user.verificationToken !== token) {
+          err = new Error(`Invalid token: ${token}`);
+          err.statusCode = 400;
+          err.code = 'INVALID_TOKEN';
+          return Promise.reject(err);
+        }
+
+        user.verificationToken = null;
+        user.emailVerified = true;
+        return user.save();
+      });
+  };
+
   UserModel.remoteMethod('isRegistered', {
     accepts: [
       {
@@ -87,28 +136,32 @@ module.exports = (UserModel) => {
     description: 'Checks for a registered user by username or email'
   });
 
+  UserModel.remoteMethod(
+    'verifyEmail',
+    {
+      description: 'Re-sends a verification email to the current identity',
+      accepts: [
+        { arg: 'id', type: 'any', http: getUserIdFromRequestContext }
+      ],
+      http: { verb: 'post', path: '/verify' }
+    }
+  );
+
+  UserModel.remoteMethod(
+    'confirmEmail',
+    {
+      description: 'Confirm a user registration with identity verification token.',
+      accepts: [
+        { arg: 'uid', type: 'string', required: true },
+        { arg: 'token', type: 'string', required: true },
+        { arg: 'redirect', type: 'string' }
+      ],
+      http: { verb: 'get', path: '/confirm' }
+    }
+  );
+
   // Remote method after hooks
 
-
-  // UserModel.getProjectEntities = (projectId) => {
-  //
-  //   Customer.deleteById = function(id, cb) {
-  //     Customer.update({id: id}, {deleted: true}, cb);
-  //   }
-  //
-  // };
-
-  // UserModel.beforeRemote('getTokens', (ctx, user, next) => {
-  //   if (ctx.req.accessToken.userId !== ctx.args.userId)  {
-  //     const err = new Error();
-  //     err.statusCode = 401;
-  //     err.code = 'AUTHORIZATION_REQUIRED'
-  //     next(err);
-  //   }
-  //   else {
-  //     next();
-  //   }
-  // });
 
   // Strip off protected properties from overrides
 
@@ -132,64 +185,6 @@ module.exports = (UserModel) => {
     }
     return next();
   });
-
-  UserModel.observe('after save', (ctx, next) => {
-
-    if (ctx.isNewInstance) {
-      // skip new instance
-      return next();
-    }
-    if (ctx.options.setPassword) {
-
-      const user = ctx.instance;
-      const fullName = `${user.firstName} ${user.lastName}`;
-
-      const msg = {
-        to: {
-          name: fullName,
-          email: user.email
-        },
-        from: {
-          name: 'Dukketta',
-          email: 'noreply@dukketta.com'
-        },
-        html: ' ',
-        templateId: 'd-7e1fa92a827d4edaa80513d446bf3ecc',
-        dynamicTemplateData: {
-          fname: user.firstName,
-          lname: user.lastName,
-          subject: 'Your password has changed'
-        },
-        category: 'transactional'
-      };
-      sgMail.send(msg)
-        .then(() => {
-          app.log(`[Email] Password Change notification sent to ${fullName} <${user.email}>`);
-        })
-        .catch((error) => {
-          app.log.error('[Email] Error sending Password Change notification', error.toString());
-        });
-    }
-    return next();
-  });
-
-    // Auto insert a default project on user creation
-
-/*  UserModel.observe('after save', (ctx, next) => {
-
-    if (!ctx.isNewInstance) {
-      // skip existing users
-      return next();
-    }
-
-    debug('Creating default project for new user', ctx.instance.id);
-    return ctx.instance.projects.create({
-      name: 'Default Project',
-      description: 'Empty project structure',
-      userId: ctx.instance.id
-    }, next);
-  });
-*/
 
   // Validation Hook
 
@@ -238,11 +233,6 @@ module.exports = (UserModel) => {
     next();
   });
 
-  // Helper functions
-
-  // Email related hooks
-  // ref: https://github.com/strongloop/loopback-example-user-management/blob/master/common/models/user.js
-
   // send password reset link when requested
   UserModel.on('resetPasswordRequest', (info) => {
 
@@ -279,5 +269,185 @@ module.exports = (UserModel) => {
         app.log.error('[Email] Error sending Password Reset', error.toString());
       });
   });
+
+  UserModel.afterRemote('create', (ctx, user, next) => {
+
+    verifyUser(user)
+      .then(() => next())
+      .catch(next);
+  });
+
+  UserModel.afterRemote('confirmEmail', (ctx, inst, next) => {
+    if (ctx.args.redirect !== undefined) {
+      if (!ctx.res) {
+        next(new Error('The transport does not support HTTP redirects.'));
+        return;
+      }
+      ctx.res.location(ctx.args.redirect);
+      ctx.res.status(302);
+    }
+    next();
+  });
+
+  UserModel.afterRemote('changePassword', (ctx, user, next) => {
+
+    const userId = ctx.args.id;
+    notifyPasswordChange(userId)
+      .then(next);
+    app.log.info(`Password Changed for user ${userId}`);
+
+  });
+
+  UserModel.afterRemote('setPassword', (ctx, usr, next) => {
+
+    const userId = ctx.args.id;
+    notifyPasswordChange(userId)
+      .then(next);
+    app.log.info(`Password Reset for user ${userId}`);
+  });
+
+  // Helper Functions
+
+  /**
+   * Generates a token to be used for password recovery or email verification
+   */
+  function generateToken() {
+    return new Promise((resolve, reject) => {
+      UserModel.generateVerificationToken(null, null, (err, token) => {
+        if (err) {
+          reject(err);
+          return;
+        }
+        resolve(token);
+      });
+    });
+  }
+
+  /**
+   * Fetch the userId from the context object
+   * @param ctx
+   * @return {*}
+   */
+  function getUserIdFromRequestContext(ctx) {
+    const token = ctx.req.accessToken;
+    if (!token) {
+      return null;
+    }
+    const hasPrincipalType = 'principalType' in token;
+    if (hasPrincipalType && token.principalType !== UserModel.modelName) {
+      // We have multiple user models related to the same access token model
+      // and the token used to authorize reset-password request was created
+      // for a different user model.
+      const err = new Error('Access Denied');
+      err.statusCode = 403;
+      throw err;
+    }
+
+    return token.userId;
+  }
+
+  /**
+   * Notify of password change, either via recovery or direct change
+   * @param userId
+   * @return {*|PromiseLike<T | never>|Promise<T | never>}
+   */
+  function notifyPasswordChange(userId) {
+    return UserModel.findById(userId)
+      .then((user) => {
+
+        if (!user) {
+          const err = new Error(`User ${userId} not found`);
+          Object.assign(err, {
+            code: 'USER_NOT_FOUND',
+            statusCode: 401
+          });
+          return Promise.reject(err);
+        }
+
+        const fullName = `${user.firstName} ${user.lastName}`;
+
+        const msg = {
+          to: {
+            name: fullName,
+            email: user.email
+          },
+          from: {
+            name: 'Dukketta',
+            email: 'noreply@dukketta.com'
+          },
+          html: ' ',
+          templateId: 'd-7e1fa92a827d4edaa80513d446bf3ecc',
+          dynamicTemplateData: {
+            fname: user.firstName,
+            lname: user.lastName,
+            subject: 'Your password has changed'
+          },
+          category: 'transactional'
+        };
+        return sgMail.send(msg)
+          .then(() => {
+            app.log.info(`[Email] Password Change notification sent to ${fullName} <${user.email}>`);
+          })
+          .catch((error) => {
+            app.log.error('[Email] Error sending Password Change notification', error.toString());
+          });
+      });
+  }
+
+  /**
+   * Regenerates the verification token and sends it to the passed user for confirmation
+   * @param user
+   * @return {Promise<[ClientResponse , {}] | never | never | never>}
+   */
+  function verifyUser(user) {
+    let verificationToken;
+    return generateToken()
+      .then((token) => {
+        verificationToken = token;
+        user.verificationToken = token;
+        return user.save();
+      })
+      .then(() => {
+
+        const publicServerUrl = app.get('publicServerUrl');
+        const restApiRoot = app.get('restApiRoot');
+        const modelPath = UserModel.http.path;
+
+        const publicUrl = app.get('publicUrl');
+        const verifiedPath = app.get('verifiedUrl');
+        const verifiedUrl = `${publicUrl}${verifiedPath}`;
+        const confirmUserUrl = UserModel.sharedClass.findMethodByName('confirmEmail').http.path; // app.get('confirmUserUrl');
+        const url = `${publicServerUrl}${restApiRoot}${modelPath}${confirmUserUrl}?token=${verificationToken}&uid=${user.id}&redirect=${verifiedUrl}`;
+
+        const fullName = `${user.firstName} ${user.lastName}`;
+
+        const msg = {
+          to: {
+            name: fullName,
+            email: user.email
+          },
+          from: {
+            name: 'Dukketta',
+            email: 'noreply@dukketta.com'
+          },
+          html: ' ',
+          templateId: 'd-9ff766d1cb204433877ced1bb8b1178e',
+          dynamicTemplateData: {
+            fname: user.firstName,
+            lname: user.lastName,
+            link: url,
+            subject: 'Welcome to Dukketta! Confirm Your Email'
+          },
+          category: 'transactional'
+        };
+        return sgMail.send(msg)
+          .then(() => {
+            app.log.info(`[Email] Confirm Email notification sent to ${fullName} <${user.email}>`);
+          })
+          .catch((error) => {
+            app.log.error('[Email] Error sending Confirm Email notification', error.toString());
+          });
+      });
+  }
 
 };

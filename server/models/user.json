@@ -12,13 +12,12 @@
     "DisableAllMethods": {
       "hide": [
         "find",
+        "deleteById",
         "exists",
-        "replaceById",
         "patchOrCreate",
         "replaceOrCreate",
         "update",
         "prototype.verify",
-        "confirm",
         "count",
         "findOne",
         "upsertWithWhere",
@@ -72,6 +71,9 @@
     },
     "phone": {
       "type": "string"
+    },
+    "language": {
+      "type": "string"
     }
   },
   "validations": [],
@@ -91,25 +93,13 @@
       "principalType": "ROLE",
       "principalId": "$everyone",
       "permission": "ALLOW",
-      "property": "findOne"
-    },
-    {
-      "principalType": "ROLE",
-      "principalId": "$everyone",
-      "permission": "ALLOW",
-      "property": "logout"
-    },
-    {
-      "principalType": "ROLE",
-      "principalId": "$everyone",
-      "permission": "ALLOW",
-      "property": "isRegistered"
+      "property": ["logout","findOne","confirmEmail","isRegistered"]
     },
     {
       "principalType": "ROLE",
       "principalId": "$authenticated",
       "permission": "ALLOW",
-      "property": "findById"
+      "property": ["findById", "verifyEmail"]
     },
     {
       "principalType": "ROLE",
