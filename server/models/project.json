@@ -42,8 +42,8 @@
     "description": {
       "type": "string"
     },
-    "year": {
-      "type": "number"
+    "period": {
+      "type": "string"
     },
     "currency": {
       "type": "string"
