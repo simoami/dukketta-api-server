@@ -1,0 +1,13 @@
+{
+  "name": "report",
+  "plural": "reports",
+  "base": "Model",
+  "hidden": [
+    "id"
+  ],
+  "properties": {},
+  "validations": [],
+  "relations": {},
+  "acls": [],
+  "methods": {}
+}

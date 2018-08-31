@@ -64,5 +64,9 @@
   "flow-growth": {
     "dataSource": null,
     "public": false
+  },
+  "report": {
+    "dataSource": null,
+    "public": true
   }
 }
