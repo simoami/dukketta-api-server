@@ -40,15 +40,11 @@ jobs:
           name: Installing deployment dependencies
           working_directory: /
           command: |
-            sudo apt-get -y -qq update
-            sudo apt-get install python-pip python-dev build-essential
-            sudo pip install awsebcli --upgrade
-            sudo pip uninstall urllib3
-            sudo pip install urllib3==1.22
+            sudo npm install -g @maxdome/eb-deploy
 
       - run:
           name: Deploying
-          command: eb deploy dukketta-api-test
+          command: eb-deploy -a dukketta-api -e dukketta-api-test --region us-west-2
 
 workflows:
   version: 2
