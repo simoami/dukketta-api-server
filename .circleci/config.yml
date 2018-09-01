@@ -42,7 +42,9 @@ jobs:
           command: |
             sudo apt-get -y -qq update
             sudo apt-get install python-pip python-dev build-essential
-            sudo pip install awsebcli urllib3 --upgrade
+            sudo pip uninstall urllib3
+            sudo pip install urllib3==1.22
+            sudo pip install awsebcli --upgrade
 
       - run:
           name: Deploying
