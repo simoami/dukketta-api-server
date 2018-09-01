@@ -42,7 +42,7 @@
     "description": {
       "type": "string"
     },
-    "period": {
+    "startPeriod": {
       "type": "string"
     },
     "currency": {
