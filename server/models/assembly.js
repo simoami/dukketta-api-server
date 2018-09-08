@@ -292,6 +292,7 @@ module.exports = (Assembly) => {
     model.id = data.id;
     model.name = data.name;
     model.description = data.description;
+    model.projectId = data.project_id;
     model.entityId = data.entity_id;
     model.userId = data.user_id;
     model.createdAt = data.created_at;
@@ -307,6 +308,7 @@ module.exports = (Assembly) => {
     data.id = model.id;
     data.name = model.name;
     data.description = model.description;
+    data.project_id = model.projectId;
     data.entity_id = model.entityId;
     data.user_id = model.userId;
     data.created_at = model.createdAt;

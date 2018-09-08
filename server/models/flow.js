@@ -431,7 +431,9 @@ module.exports = (Flow) => {
     model.initialQuantity = data.initialQuantity || 0;
     model.assetUsefulLife = data.assetUsefulLife || 0;
     model.assemblyId = data.assembly_id;
-    // model.userId = data.user_id;
+    model.entityId = data.entity_id;
+    model.projectId = data.project_id;
+    model.userId = data.user_id;
     model.sortOrder = data.sortOrder || 0;
     model.source = data.source || 'system';
     return new Flow(model);
@@ -457,7 +459,9 @@ module.exports = (Flow) => {
     data.initialQuantity = model.initialQuantity || 0;
     data.assetUsefulLife = model.assetUsefulLife || 0;
     data.assembly_id = model.assemblyId;
-    // data.user_id = model.userId;
+    data.entity_id = model.entityId;
+    data.project_id = model.projectId;
+    data.user_id = model.userId;
     data.years = '1';
     data.sortOrder = model.sortOrder || 0;
     data.source = model.source || 'system';
