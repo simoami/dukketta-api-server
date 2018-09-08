@@ -34,14 +34,18 @@ module.exports = (Flow) => {
       });
   };
 
-  Flow._create = (model) => {
-    const options = {
-      json: Flow.mapModelToData(model),
-      headers: {
-        'content-type': 'application/json'
-      }
-    };
-    return request.postAsync(`https://testapi.dukketta.com/api/v1/assemblies/${model.assemblyId}/flows`, options)
+  Flow._create = (model, req) => {
+
+    return appendUser(model, req.accessToken)
+      .then((data) => {
+        const options = {
+          json: Flow.mapModelToData(data),
+          headers: {
+            'content-type': 'application/json'
+          }
+        };
+        return request.postAsync(`https://testapi.dukketta.com/api/v1/assemblies/${data.assemblyId}/flows`, options);
+      })
       .then((res) => {
         if (res.statusCode >= 300) {
           return common.errorResponse(res.statusCode);
@@ -50,15 +54,19 @@ module.exports = (Flow) => {
       });
   };
 
-  Flow._updateById = (id, model) => {
+  Flow._updateById = (id, model, req) => {
+
     model.id = id;
-    const options = {
-      json: Flow.mapModelToData(model),
-      headers: {
-        'content-type': 'application/json'
-      }
-    };
-    return request.putAsync(`https://testapi.dukketta.com/api/v1/flows/${id}`, options)
+    return appendUser(model, req.accessToken)
+      .then((data) => {
+        const options = {
+          json: Flow.mapModelToData(data),
+          headers: {
+            'content-type': 'application/json'
+          }
+        };
+        return request.putAsync(`https://testapi.dukketta.com/api/v1/flows/${id}`, options);
+      })
       .then((res) => {
         if (res.statusCode >= 300) {
           return common.errorResponse(res.statusCode);
@@ -228,6 +236,13 @@ module.exports = (Flow) => {
         'http': {
           'source': 'body'
         }
+      },
+      {
+        'arg': 'req',
+        'type': 'object',
+        'http': {
+          'source': 'req'
+        }
       }
     ],
     'returns': {
@@ -254,6 +269,13 @@ module.exports = (Flow) => {
         'type': 'object',
         'http': {
           'source': 'body'
+        }
+      },
+      {
+        'arg': 'req',
+        'type': 'object',
+        'http': {
+          'source': 'req'
         }
       }
     ],
@@ -387,31 +409,23 @@ module.exports = (Flow) => {
 
   // Hooks
 
-  Flow.observe('before save', (ctx, next) => {
+  function appendUser(model, accessToken) {
+
     const fkBelongToName = 'userId';
-    const hasOwnerRelation = !!ctx.Model.definition.properties[fkBelongToName];
-    if (!hasOwnerRelation) {
-      return next();
-    }
-    const currentUserId = ctx.options.accessToken.userId;
-    // Enforce current userId to prevent unauthorized changes
-    const suppliedUserId = ctx.data ? ctx.data[fkBelongToName] : ctx.instance[fkBelongToName];
-    if (!suppliedUserId) {
-      // user id not supplied. force assign current user
-      if (ctx.data) {
-        ctx.data[fkBelongToName] = currentUserId;
-      } else {
-        ctx.instance[fkBelongToName] = currentUserId;
-      }
-    } else if (suppliedUserId !== currentUserId) {
+    const { userId } = accessToken;
+    const modelUserId = model[fkBelongToName];
+
+    if (!modelUserId || modelUserId === userId) {
+      model[fkBelongToName] = userId;
+    } else {
       const err = new Error();
       err.statusCode = 401;
       err.message = 'Supplied userId reference does not match the current user';
       err.code = 'AUTHORIZATION_REQUIRED';
-      return next(err);
+      return Promise.reject(err);
     }
-    return next();
-  });
+    return Promise.resolve(model);
+  }
 
   Flow.mapDataToModel = (data) => {
     if (!data) {
