@@ -47,7 +47,7 @@
   },
   "assembly": {
     "dataSource": null,
-    "public": false
+    "public": true
   },
   "preset-assembly": {
     "dataSource": "db",
