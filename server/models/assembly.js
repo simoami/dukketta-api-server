@@ -2,6 +2,7 @@ const request = require('request');
 const Promise = require('bluebird');
 const common = require('../lib/common');
 const app = require('../server');
+const Joi = require('joi');
 
 module.exports = (Assembly) => {
 
@@ -9,6 +10,16 @@ module.exports = (Assembly) => {
 
   Assembly.validatesLengthOf('name', { min: 1, max: 80 });
   Assembly.validatesLengthOf('description', { min: 1, max: 255 });
+  Assembly.validatesPresenceOf('entityId');
+  Assembly.validatesPresenceOf('projectId');
+
+  const assemblySchema = Joi.object().keys({
+    id: Joi.string().guid(),
+    name: Joi.string().min(1).max(80).required(),
+    description: Joi.string().max(255).allow('').allow(null),
+    entityId: Joi.string().guid().required(),
+    projectId: Joi.string().guid().required()
+  });
 
   // Method Implementation
 
@@ -19,6 +30,7 @@ module.exports = (Assembly) => {
         'content-type': 'application/json'
       }
     };
+    // TODO ensure user owns entity
     return request.getAsync(`https://testapi.dukketta.com/api/v1/entities/${entityId}`, options)
       .then((res) => {
         if (res.statusCode >= 300) {
@@ -28,7 +40,6 @@ module.exports = (Assembly) => {
       });
   };
 
-
   Assembly._findById = (id) => {
     const options = {
       json: true,
@@ -36,6 +47,7 @@ module.exports = (Assembly) => {
         'content-type': 'application/json'
       }
     };
+    // TODO ensure user owns object
     return request.getAsync(`https://testapi.dukketta.com/api/v1/assemblies/${id}`, options)
       .then((res) => {
         if (res.statusCode >= 300) {
@@ -46,41 +58,94 @@ module.exports = (Assembly) => {
   };
 
   Assembly._create = (data, req) => {
-    const model = Object.assign({}, data);
-    model.userId = common.getUserId(req);
 
-    const options = {
-      json: Assembly.mapModelToData(model),
-      headers: {
-        'content-type': 'application/json'
-      }
-    };
-    return request.postAsync('https://testapi.dukketta.com/api/v1/assemblies', options)
-      .then((res) => {
-        if (res.statusCode >= 300) {
-          return common.errorResponse(res.statusCode);
+
+    const { error } = Joi.validate(data, assemblySchema);
+    if (error) {
+      error.status = 400;
+      return Promise.reject(error);
+    }
+
+    // Ensure user owns entity
+    const userId = common.getUserId(req);
+    const model = Object.assign({}, data);
+    model.userId = userId;
+    const { Entity } = app.models;
+
+    return Entity.findById(data.entityId)
+      .then((entity) => {
+
+        if (entity.userId !== userId || (model.entityId && data.entityId !== entity.id)) {
+          const err = new Error('Access Denied');
+          err.statusCode = 403;
+          err.code = 'ACCESS_DENIED';
+          Promise.reject(error);
         }
-        return Assembly.mapDataToModel(res.body);
+        model.projectId = entity.projectId;
+        return entity;
+      })
+      .then(() => {
+
+        const options = {
+          json: Assembly.mapModelToData(model),
+          headers: {
+            'content-type': 'application/json'
+          }
+        };
+        // TODO ensure user owns entity and project
+        return request.postAsync('https://testapi.dukketta.com/api/v1/assemblies', options)
+          .then((res) => {
+            if (res.statusCode >= 300) {
+              return common.errorResponse(res.statusCode);
+            }
+            return Assembly.mapDataToModel(res.body);
+          });
       });
   };
 
   Assembly._updateById = (id, data, req) => {
+
+    const { error } = Joi.validate(data, assemblySchema);
+    if (error) {
+      error.status = 400;
+      return Promise.reject(error);
+    }
+
+    // Ensure user owns entity
+    const userId = common.getUserId(req);
     const model = Object.assign({}, data);
     model.id = id;
-    model.userId = common.getUserId(req);
+    model.userId = userId;
+    const { Entity } = app.models;
 
-    const options = {
-      json: Assembly.mapModelToData(model),
-      headers: {
-        'content-type': 'application/json'
-      }
-    };
-    return request.putAsync(`https://testapi.dukketta.com/api/v1/assemblies/${id}`, options)
-      .then((res) => {
-        if (res.statusCode >= 300) {
-          return common.errorResponse(res.statusCode);
+    return Entity.findById(data.entityId)
+      .then((entity) => {
+
+        if (entity.userId !== userId || (model.entityId && data.entityId !== entity.id)) {
+          const err = new Error('Access Denied');
+          err.statusCode = 403;
+          err.code = 'ACCESS_DENIED';
+          Promise.reject(error);
         }
-        return Assembly.mapDataToModel(res.body);
+        model.projectId = entity.projectId;
+        return entity;
+      })
+      .then(() => {
+
+        const options = {
+          json: Assembly.mapModelToData(model),
+          headers: {
+            'content-type': 'application/json'
+          }
+        };
+        // TODO ensure user owns object
+        return request.putAsync(`https://testapi.dukketta.com/api/v1/assemblies/${id}`, options)
+          .then((res) => {
+            if (res.statusCode >= 300) {
+              return common.errorResponse(res.statusCode);
+            }
+            return Assembly.mapDataToModel(res.body);
+          });
       });
   };
 
@@ -91,6 +156,7 @@ module.exports = (Assembly) => {
         'content-type': 'application/json'
       }
     };
+    // TODO ensure user owns object
     return request.deleteAsync(`https://testapi.dukketta.com/api/v1/assemblies/${id}`, options)
       .then((res) => {
         if (res.statusCode >= 300) {

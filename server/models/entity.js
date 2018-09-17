@@ -2,6 +2,7 @@ const request = require('request');
 const Promise = require('bluebird');
 const common = require('../lib/common');
 const app = require('../server');
+const Joi = require('joi');
 
 module.exports = (Entity) => {
 
@@ -50,10 +51,15 @@ module.exports = (Entity) => {
 
   Entity.create_Assemblies = (id, data, req) => {
 
+    const { error } = Joi.validate(id, Joi.string().required());
+    if (error) {
+      error.status = 400;
+      return Promise.reject(error);
+    }
+
     const { Assembly } = app.models;
     const model = Object.assign({}, data);
     model.userId = common.getUserId(req);
-    model.entityId = id;
 
     const options = {
       json: Assembly.mapModelToData(model),
@@ -70,12 +76,11 @@ module.exports = (Entity) => {
       });
   };
 
-  Entity.updateById_Assemblies = (id, assemblyId, data, req) => {
+  Entity.updateById_Assemblies = (assemblyId, data, req) => {
 
     const { Assembly } = app.models;
     const model = Object.assign({}, data);
     model.id = assemblyId;
-    model.entityId = id;
     model.userId = common.getUserId(req);
 
     const options = {
@@ -160,111 +165,6 @@ module.exports = (Entity) => {
     }
   });
 
-  Entity.remoteMethod('create_Assemblies', {
-    'accepts': [
-      {
-        'arg': 'id',
-        'type': 'string',
-        'http': {
-          'source': 'path'
-        }
-      },
-      {
-        'arg': 'data',
-        'type': 'object',
-        'http': {
-          'source': 'body'
-        }
-      },
-      {
-        'arg': 'req',
-        'type': 'object',
-        'http': {
-          'source': 'req'
-        }
-      }
-    ],
-    'returns': {
-      'root': true,
-      'type': 'assembly'
-    },
-    'http': {
-      'verb': 'post',
-      'path': '/:id/assemblies'
-    }
-  });
-
-  Entity.remoteMethod('updateById_Assemblies', {
-    'accepts': [
-      {
-        'arg': 'id',
-        'type': 'string',
-        'http': {
-          'source': 'path'
-        }
-      },
-      {
-        'arg': 'assemblyId',
-        'type': 'string',
-        'http': {
-          'source': 'path'
-        }
-      },
-      {
-        'arg': 'data',
-        'type': 'object',
-        'http': {
-          'source': 'body'
-        }
-      },
-      {
-        'arg': 'req',
-        'type': 'object',
-        'http': {
-          'source': 'req'
-        }
-      }
-    ],
-    'returns': {
-      'root': true,
-      'type': 'assembly'
-    },
-    'http': {
-      'verb': 'put',
-      'path': '/:id/assemblies/:assemblyId'
-    }
-  });
-
-  Entity.remoteMethod('deleteById_Assemblies', {
-    'accepts': [
-      {
-        'arg': 'id',
-        'type': 'string',
-        'http': {
-          'source': 'path'
-        }
-      },
-      {
-        'arg': 'assemblyId',
-        'type': 'string',
-        'http': {
-          'source': 'path'
-        }
-      }
-    ],
-    'returns': {
-      'root': true,
-      'type': 'assembly'
-    },
-    'http': {
-      'verb': 'delete',
-      'status': 204,
-      'path': '/:id/assemblies/:assemblyId'
-    }
-  });
-
-
-
   // Model Hooks
 
   Entity.observe('before save', (ctx, next) => {
@@ -297,10 +197,14 @@ module.exports = (Entity) => {
 
     // Create the default assembly after Create Entity, if requested.
     if (inst.createDefaultAssembly) {
-      Entity
-        .create_Assemblies(inst.id, {
+      const { Assembly } = app.models;
+
+      Assembly
+        ._create({
           name: 'Default',
-          description: ''
+          description: '',
+          entityId: inst.id,
+          projectId: inst.projectId
         }, ctx.req)
         .then(() => next());
       return;
