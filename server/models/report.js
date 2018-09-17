@@ -38,6 +38,62 @@ module.exports = (Report) => {
       });
   };
 
+  Report.getCashFlow = (modelType, id) => {
+
+    const { error: error1 } = Joi.validate(id, Joi.string().required());
+    if (error1) {
+      error1.status = 400;
+      return Promise.reject(error1);
+    }
+    const { error: error2 } = Joi.validate(modelType, Joi.string().valid(['flow', 'assembly', 'entity', 'project']).required());
+    if (error2) {
+      error2.status = 400;
+      return Promise.reject(error2);
+    }
+
+    const options = {
+      json: true,
+      headers: {
+        'content-type': 'application/json'
+      }
+    };
+    return request.getAsync(`https://testapi.dukketta.com/api/v1/flows/${id}/annual-cf`, options)
+      .then((res) => {
+        if (res.statusCode >= 300) {
+          return common.errorResponse(res.statusCode);
+        }
+        return res.body; // Report.mapDataToModel(res.body);
+      });
+  };
+
+  Report.getProfitLoss = (modelType, id) => {
+
+    const { error: error1 } = Joi.validate(id, Joi.string().required());
+    if (error1) {
+      error1.status = 400;
+      return Promise.reject(error1);
+    }
+    const { error: error2 } = Joi.validate(modelType, Joi.string().valid(['flow', 'assembly', 'entity', 'project']).required());
+    if (error2) {
+      error2.status = 400;
+      return Promise.reject(error2);
+    }
+
+    const options = {
+      json: true,
+      headers: {
+        'content-type': 'application/json'
+      }
+    };
+    return request.getAsync(`https://testapi.dukketta.com/api/v1/flows/${id}/annual-pl`, options)
+      .then((res) => {
+        if (res.statusCode >= 300) {
+          return common.errorResponse(res.statusCode);
+        }
+        return res.body; // Report.mapDataToModel(res.body);
+      });
+  };
+
   // Rest Remoting Definitions
 
   Report.remoteMethod('getBalanceSheet', {
@@ -64,6 +120,60 @@ module.exports = (Report) => {
     'http': {
       'verb': 'get',
       'path': '/balanceSheet/:modelType/:id'
+    }
+  });
+
+  Report.remoteMethod('getCashFlow', {
+    'accepts': [
+      {
+        'arg': 'modelType',
+        'type': 'string',
+        'http': {
+          'source': 'path'
+        }
+      },
+      {
+        'arg': 'id',
+        'type': 'string',
+        'http': {
+          'source': 'path'
+        }
+      }
+    ],
+    'returns': {
+      'root': true,
+      'type': 'object'
+    },
+    'http': {
+      'verb': 'get',
+      'path': '/cashFlow/:modelType/:id'
+    }
+  });
+
+  Report.remoteMethod('getProfitLoss', {
+    'accepts': [
+      {
+        'arg': 'modelType',
+        'type': 'string',
+        'http': {
+          'source': 'path'
+        }
+      },
+      {
+        'arg': 'id',
+        'type': 'string',
+        'http': {
+          'source': 'path'
+        }
+      }
+    ],
+    'returns': {
+      'root': true,
+      'type': 'object'
+    },
+    'http': {
+      'verb': 'get',
+      'path': '/profitLoss/:modelType/:id'
     }
   });
 
