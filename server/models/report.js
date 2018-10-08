@@ -10,7 +10,7 @@ module.exports = (Report) => {
 
   // Method Implementation
 
-  Report.getBalanceSheet = (modelType, id) => {
+  Report.getBalanceSheet = (modelType, id, source) => {
 
     const { error: error1 } = Joi.validate(id, Joi.string().required());
     if (error1) {
@@ -23,13 +23,17 @@ module.exports = (Report) => {
       return Promise.reject(error2);
     }
 
+    const url = !source || source === 'all' ?
+      `https://testapi.dukketta.com/api/v1/flows/${id}/annual-bs` :
+      `https://testapi.dukketta.com/api/v1/flows/${id}/monthly-bs/${source}`;
+
     const options = {
       json: true,
       headers: {
         'content-type': 'application/json'
       }
     };
-    return request.getAsync(`https://testapi.dukketta.com/api/v1/flows/${id}/annual-bs`, options)
+    return request.getAsync(url, options)
       .then((res) => {
         if (res.statusCode >= 300) {
           return common.errorResponse(res.statusCode);
@@ -38,7 +42,7 @@ module.exports = (Report) => {
       });
   };
 
-  Report.getCashFlow = (modelType, id) => {
+  Report.getCashFlow = (modelType, id, source) => {
 
     const { error: error1 } = Joi.validate(id, Joi.string().required());
     if (error1) {
@@ -51,13 +55,17 @@ module.exports = (Report) => {
       return Promise.reject(error2);
     }
 
+    const url = !source || source === 'all' ?
+      `https://testapi.dukketta.com/api/v1/flows/${id}/annual-cf` :
+      `https://testapi.dukketta.com/api/v1/flows/${id}/monthly-cf/${source}`;
+
     const options = {
       json: true,
       headers: {
         'content-type': 'application/json'
       }
     };
-    return request.getAsync(`https://testapi.dukketta.com/api/v1/flows/${id}/annual-cf`, options)
+    return request.getAsync(url, options)
       .then((res) => {
         if (res.statusCode >= 300) {
           return common.errorResponse(res.statusCode);
@@ -66,7 +74,7 @@ module.exports = (Report) => {
       });
   };
 
-  Report.getProfitLoss = (modelType, id) => {
+  Report.getProfitLoss = (modelType, id, source) => {
 
     const { error: error1 } = Joi.validate(id, Joi.string().required());
     if (error1) {
@@ -79,13 +87,17 @@ module.exports = (Report) => {
       return Promise.reject(error2);
     }
 
+    const url = !source || source === 'all' ?
+      `https://testapi.dukketta.com/api/v1/flows/${id}/annual-pl` :
+      `https://testapi.dukketta.com/api/v1/flows/${id}/monthly-pl/${source}`;
+
     const options = {
       json: true,
       headers: {
         'content-type': 'application/json'
       }
     };
-    return request.getAsync(`https://testapi.dukketta.com/api/v1/flows/${id}/annual-pl`, options)
+    return request.getAsync(url, options)
       .then((res) => {
         if (res.statusCode >= 300) {
           return common.errorResponse(res.statusCode);
@@ -110,6 +122,13 @@ module.exports = (Report) => {
         'type': 'string',
         'http': {
           'source': 'path'
+        }
+      },
+      {
+        'arg': 'source',
+        'type': 'string',
+        'http': {
+          'source': 'query'
         }
       }
     ],
@@ -138,6 +157,13 @@ module.exports = (Report) => {
         'http': {
           'source': 'path'
         }
+      },
+      {
+        'arg': 'source',
+        'type': 'string',
+        'http': {
+          'source': 'query'
+        }
       }
     ],
     'returns': {
@@ -164,6 +190,13 @@ module.exports = (Report) => {
         'type': 'string',
         'http': {
           'source': 'path'
+        }
+      },
+      {
+        'arg': 'source',
+        'type': 'string',
+        'http': {
+          'source': 'query'
         }
       }
     ],
