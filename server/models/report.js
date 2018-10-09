@@ -23,7 +23,7 @@ module.exports = (Report) => {
       return Promise.reject(error2);
     }
 
-    const url = !source || source === 'all' ?
+    const url = !source || source === 'yearly' ?
       `https://testapi.dukketta.com/api/v1/flows/${id}/annual-bs` :
       `https://testapi.dukketta.com/api/v1/flows/${id}/monthly-bs/${source}`;
 
@@ -55,7 +55,7 @@ module.exports = (Report) => {
       return Promise.reject(error2);
     }
 
-    const url = !source || source === 'all' ?
+    const url = !source || source === 'yearly' ?
       `https://testapi.dukketta.com/api/v1/flows/${id}/annual-cf` :
       `https://testapi.dukketta.com/api/v1/flows/${id}/monthly-cf/${source}`;
 
@@ -87,7 +87,7 @@ module.exports = (Report) => {
       return Promise.reject(error2);
     }
 
-    const url = !source || source === 'all' ?
+    const url = !source || source === 'yearly' ?
       `https://testapi.dukketta.com/api/v1/flows/${id}/annual-pl` :
       `https://testapi.dukketta.com/api/v1/flows/${id}/monthly-pl/${source}`;
 
@@ -125,7 +125,7 @@ module.exports = (Report) => {
         }
       },
       {
-        'arg': 'source',
+        'arg': 'period',
         'type': 'string',
         'http': {
           'source': 'query'
@@ -159,7 +159,7 @@ module.exports = (Report) => {
         }
       },
       {
-        'arg': 'source',
+        'arg': 'period',
         'type': 'string',
         'http': {
           'source': 'query'
@@ -193,7 +193,7 @@ module.exports = (Report) => {
         }
       },
       {
-        'arg': 'source',
+        'arg': 'period',
         'type': 'string',
         'http': {
           'source': 'query'
