@@ -18,8 +18,8 @@ module.exports = (FlowGrowth) => {
     model.quantityGrowthValues = toFixedValueLength(model.quantityGrowthValues, timespan);
     model.priceGrowthType = toFixedTypeLength(model.priceGrowthType, timespan);
     model.quantityGrowthType = toFixedTypeLength(model.quantityGrowthType, timespan);
-    model.priceValues = toFixedTypeLength(model.priceValues, timespan);
-    model.quantityValues = toFixedTypeLength(model.quantityValues, timespan);
+    model.priceValues = toFixedValueLength(model.priceValues, timespan);
+    model.quantityValues = toFixedValueLength(model.quantityValues, timespan);
     return new FlowGrowth(model);
   };
 
