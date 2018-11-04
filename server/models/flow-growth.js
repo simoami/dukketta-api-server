@@ -46,13 +46,13 @@ module.exports = (FlowGrowth) => {
 
       const priceGrowth = data.priceGrowthValues[index];
       const quantityGrowth = data.quantityGrowthValues[index];
-      // const priceGrowthType = data.priceGrowthType[index];
-      // const quantityGrowthType = data.quantityGrowthType[index];
+      const priceGrowthType = data.priceGrowthType[index];
+      const quantityGrowthType = data.quantityGrowthType[index];
 
       const priorPrice = index === 0 ? (unitPrice || 0) : priceArray[index - 1];
       const priorQuantity = index === 0 ? (initialQuantity || 0) : quantityArray[index - 1];
-      const price = Math.round(priorPrice * (100 + priceGrowth)) / 100;
-      const quantity = Math.round(priorQuantity * (100 + quantityGrowth)) / 100;
+      const price = priceGrowthType === 'percent' ? Math.round(priorPrice * (100 + priceGrowth)) / 100 : priorPrice + priceGrowth;
+      const quantity = quantityGrowthType === 'percent' ? Math.round(priorQuantity * (100 + quantityGrowth)) / 100 : priorQuantity + quantityGrowth;
 
       priceArray.push(price);
       quantityArray.push(quantity);
