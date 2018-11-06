@@ -85,7 +85,8 @@
         "update_Pricing",
         "get_Growth",
         "update_Growth",
-        "get_Seasonality"
+        "get_Seasonality",
+        "update_Seasonality"
       ]
     }
   ],

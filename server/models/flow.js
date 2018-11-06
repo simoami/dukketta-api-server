@@ -226,6 +226,28 @@ module.exports = (Flow) => {
       });
   };
 
+  Flow.update_Seasonality = (id, body) => {
+
+    const { FlowSeasonality } = app.models;
+
+    const data = FlowSeasonality.mapModelToData(body);
+
+    const options = {
+      json: data,
+      headers: {
+        'content-type': 'application/json'
+      }
+    };
+
+    return request.putAsync(`https://testapi.dukketta.com/api/v1/flows/${id}/forecasting/seasonality`, options)
+      .then((res) => {
+        if (res.statusCode >= 300) {
+          return common.errorResponse(res.statusCode);
+        }
+        return FlowSeasonality.mapDataToModel(res.body);
+      });
+  };
+
 
   // Rest Remoting Definitions
 
@@ -445,6 +467,34 @@ module.exports = (Flow) => {
     },
     'http': {
       'verb': 'get',
+      'path': '/:id/seasonality'
+    }
+  });
+
+  Flow.remoteMethod('update_Seasonality', {
+    'description': 'Update flow seasonality',
+    'accepts': [
+      {
+        'arg': 'id',
+        'type': 'string',
+        'http': {
+          'source': 'path'
+        }
+      },
+      {
+        'arg': 'data',
+        'type': 'flow-seasonality',
+        'http': {
+          'source': 'body'
+        }
+      }
+    ],
+    'returns': {
+      'root': true,
+      'type': 'flow-seasonality'
+    },
+    'http': {
+      'verb': 'put',
       'path': '/:id/seasonality'
     }
   });
