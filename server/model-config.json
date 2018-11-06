@@ -65,6 +65,10 @@
     "dataSource": null,
     "public": false
   },
+  "flow-seasonality": {
+    "dataSource": null,
+    "public": false
+  },
   "report": {
     "dataSource": null,
     "public": true
