@@ -21,6 +21,15 @@ module.exports = (Assembly) => {
     projectId: Joi.string().guid().required()
   });
 
+  const updateAssemblySchema = Joi.object().keys({
+    id: Joi.string().guid(),
+    name: Joi.string().min(1).max(80),
+    description: Joi.string().max(255).allow('').allow(null),
+    entityId: Joi.string().guid(),
+    projectId: Joi.string().guid(),
+    sortOrder: Joi.number()
+  });
+
   // Method Implementation
 
   Assembly._find = (entityId) => {
@@ -105,7 +114,7 @@ module.exports = (Assembly) => {
 
   Assembly._updateById = (id, data, req) => {
 
-    const { error } = Joi.validate(data, assemblySchema);
+    const { error } = Joi.validate(data, updateAssemblySchema);
     if (error) {
       error.status = 400;
       return Promise.reject(error);
@@ -182,6 +191,32 @@ module.exports = (Assembly) => {
           return common.errorResponse(res.statusCode);
         }
         return (res.body || []).map(v => Flow.mapDataToModel(v));
+      });
+  };
+
+  Assembly.rearrangeById = (id, data, req) => {
+
+    const { Entity } = app.models;
+
+    // TODO ensure user owns object
+    return Assembly
+      ._findById(id)
+      .then(assembly => Entity.find_Assemblies(assembly.entityId))
+      .then((assemblies) => {
+
+        const items = assemblies.slice(0);
+        const item = items.splice(data.fromIndex, 1)[0];
+        items.splice(data.toIndex, 0, item);
+
+        const promises = items.reduce((arr, obj, idx) => {
+          const newData = {
+            entityId: obj.entityId,
+            sortOrder: idx
+          };
+          arr.push(Assembly._updateById(obj.id, newData, req));
+          return arr;
+        }, []);
+        return Promise.all(promises);
       });
   };
 
@@ -271,6 +306,13 @@ module.exports = (Assembly) => {
         'http': {
           'source': 'body'
         }
+      },
+      {
+        'arg': 'req',
+        'type': 'object',
+        'http': {
+          'source': 'req'
+        }
       }
     ],
     'returns': {
@@ -323,6 +365,41 @@ module.exports = (Assembly) => {
     }
   });
 
+  Assembly.remoteMethod('rearrangeById', {
+    'accepts': [
+      {
+        'arg': 'id',
+        'type': 'string',
+        'http': {
+          'source': 'path'
+        }
+      },
+      {
+        'arg': 'data',
+        'type': 'object',
+        'http': {
+          'source': 'body'
+        }
+      },
+      {
+        'arg': 'req',
+        'type': 'object',
+        'http': {
+          'source': 'req'
+        }
+      }
+    ],
+    'returns': {
+      'root': true,
+      'type': ['assembly']
+    },
+    'http': {
+      'verb': 'put',
+      'path': '/:id/rearrange'
+    }
+  });
+
+
   Assembly.observe('before save', (ctx, next) => {
     const fkBelongToName = 'userId';
     const hasOwnerRelation = !!ctx.Model.definition.properties[fkBelongToName];
@@ -363,6 +440,7 @@ module.exports = (Assembly) => {
     model.userId = data.user_id;
     model.createdAt = data.created_at;
     model.updatedAt = data.updated_at;
+    model.sortOrder = data.sortOrder || 0;
     return new Assembly(model);
   };
 
@@ -379,6 +457,7 @@ module.exports = (Assembly) => {
     data.user_id = model.userId;
     data.created_at = model.createdAt;
     data.updated_at = model.updatedAt;
+    data.sortOrder = model.sortOrder || 0;
     return data;
   };
 

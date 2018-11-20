@@ -50,7 +50,8 @@
         "_findById",
         "_updateById",
         "_deleteById",
-        "find_Flows"
+        "find_Flows",
+        "rearrangeById"
       ]
     }
   ],
