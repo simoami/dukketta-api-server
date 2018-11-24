@@ -1,8 +1,8 @@
 branch-defaults:
-  master:
-    environment: dukketta-api-test
-    group_suffix: null
   develop:
+    environment: null
+    group_suffix: null
+  master:
     environment: dukketta-api-test
     group_suffix: null
 global:

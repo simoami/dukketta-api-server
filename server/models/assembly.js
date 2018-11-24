@@ -66,37 +66,36 @@ module.exports = (Assembly) => {
       });
   };
 
-  Assembly._create = (data, req) => {
+  Assembly._create = (body, req) => {
 
-
-    const { error } = Joi.validate(data, assemblySchema);
+    const { error } = Joi.validate(body, assemblySchema);
     if (error) {
       error.status = 400;
       return Promise.reject(error);
     }
 
-    // Ensure user owns entity
-    const userId = common.getUserId(req);
-    const model = Object.assign({}, data);
-    model.userId = userId;
+    // TODO Ensure user owns entity
+
+    const data = Object.assign({}, body);
     const { Entity } = app.models;
 
-    return Entity.findById(data.entityId)
+    return appendUser(data, req)
+      .then(() => Entity.findById(data.entityId))
       .then((entity) => {
 
-        if (entity.userId !== userId || (model.entityId && data.entityId !== entity.id)) {
+        if (entity.userId !== data.userId || (data.entityId && data.entityId !== entity.id)) {
           const err = new Error('Access Denied');
           err.statusCode = 403;
           err.code = 'ACCESS_DENIED';
           Promise.reject(error);
         }
-        model.projectId = entity.projectId;
+        data.projectId = entity.projectId;
         return entity;
       })
       .then(() => {
 
         const options = {
-          json: Assembly.mapModelToData(model),
+          json: Assembly.mapModelToData(data),
           headers: {
             'content-type': 'application/json'
           }
@@ -112,42 +111,40 @@ module.exports = (Assembly) => {
       });
   };
 
-  Assembly._updateById = (id, data, req) => {
+  Assembly._updateById = (id, body, req) => {
 
-    const { error } = Joi.validate(data, updateAssemblySchema);
+    const { error } = Joi.validate(body, updateAssemblySchema);
     if (error) {
       error.status = 400;
       return Promise.reject(error);
     }
 
-    // Ensure user owns entity
+    // TODO Add role owner check to ensure user owns entity
     const userId = common.getUserId(req);
-    const model = Object.assign({}, data);
-    model.id = id;
-    model.userId = userId;
+    const data = Object.assign({}, body);
+    data.id = id;
     const { Entity } = app.models;
 
     return Entity.findById(data.entityId)
       .then((entity) => {
 
-        if (entity.userId !== userId || (model.entityId && data.entityId !== entity.id)) {
+        if (entity.userId !== userId || (data.entityId && data.entityId !== entity.id)) {
           const err = new Error('Access Denied');
           err.statusCode = 403;
           err.code = 'ACCESS_DENIED';
           Promise.reject(error);
         }
-        model.projectId = entity.projectId;
+        data.projectId = entity.projectId;
         return entity;
       })
       .then(() => {
 
         const options = {
-          json: Assembly.mapModelToData(model),
+          json: Assembly.mapModelToData(data),
           headers: {
             'content-type': 'application/json'
           }
         };
-        // TODO ensure user owns object
         return request.putAsync(`https://testapi.dukketta.com/api/v1/assemblies/${id}`, options)
           .then((res) => {
             if (res.statusCode >= 300) {
@@ -219,8 +216,6 @@ module.exports = (Assembly) => {
         return Promise.all(promises);
       });
   };
-
-
 
   // Rest Remoting Definitions
 
@@ -398,8 +393,9 @@ module.exports = (Assembly) => {
       'path': '/:id/rearrange'
     }
   });
+  // Hooks
 
-
+/*
   Assembly.observe('before save', (ctx, next) => {
     const fkBelongToName = 'userId';
     const hasOwnerRelation = !!ctx.Model.definition.properties[fkBelongToName];
@@ -425,7 +421,27 @@ module.exports = (Assembly) => {
     }
     return next();
   });
+*/
 
+  function appendUser(model, req) {
+
+    const fkBelongToName = 'userId';
+    const userId = common.getUserId(req);
+    const modelUserId = model[fkBelongToName];
+
+    if (!modelUserId || modelUserId === userId) {
+      model[fkBelongToName] = userId;
+    } else {
+      const err = new Error();
+      err.statusCode = 401;
+      err.message = 'Supplied userId reference does not match the current user';
+      err.code = 'AUTHORIZATION_REQUIRED';
+      return Promise.reject(err);
+    }
+    return Promise.resolve(model);
+  }
+
+  // Utility methods
 
   Assembly.mapDataToModel = (data) => {
     if (!data) {

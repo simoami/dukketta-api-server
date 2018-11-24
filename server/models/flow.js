@@ -2,6 +2,7 @@ const request = require('request');
 const Promise = require('bluebird');
 const common = require('../lib/common');
 const app = require('../server');
+const Joi = require('joi');
 
 module.exports = (Flow) => {
 
@@ -15,6 +16,46 @@ module.exports = (Flow) => {
   Flow.validatesInclusionOf('source', { in: ['preset', 'custom', 'system'], allowNull: true });
   Flow.validatesLengthOf('name', { min: 1, max: 80 });
   Flow.validatesLengthOf('description', { min: 1, max: 255 });
+
+  const flowSchema = Joi.object().keys({
+    id: Joi.string().guid(),
+    name: Joi.string().min(1).max(80).required(),
+    description: Joi.string().max(255).allow('').allow(null),
+    assemblyId: Joi.string().guid().required(),
+    entityId: Joi.string().guid(),
+    projectId: Joi.string().guid().required(),
+    type: Joi.string().valid(['inflow', 'outflow']),
+    cashFlow: Joi.string().valid(['operating', 'investing', 'financing']).required(),
+    profitLoss: Joi.string().valid(['direct', 'indirect', 'interest', 'other', 'taxes', 'dividends', 'none']).required(),
+    profitLossSubcategory: Joi.string().allow('').allow(null),
+    balanceSheet: Joi.string().valid(['assets', 'liabilities', 'equity', 'retained-earnings']).required(),
+    balanceSheetSubcategory: Joi.string().allow('').allow(null),
+    source: Joi.string().valid(['preset', 'custom', 'system']),
+    initialQuantity: Joi.number(),
+    unitPrice: Joi.number(),
+    assetUsefulLife: Joi.number(),
+    sortOrder: Joi.number()
+  });
+
+  const updateFlowSchema = Joi.object().keys({
+    id: Joi.string().guid(),
+    name: Joi.string().min(1).max(80),
+    description: Joi.string().max(255).allow('').allow(null),
+    assemblyId: Joi.string().guid(),
+    entityId: Joi.string().guid(),
+    projectId: Joi.string().guid(),
+    type: Joi.string().valid(['inflow', 'outflow']),
+    cashFlow: Joi.string().valid(['operating', 'investing', 'financing']),
+    profitLoss: Joi.string().valid(['direct', 'indirect', 'interest', 'other', 'taxes', 'dividends', 'none']),
+    profitLossSubcategory: Joi.string().allow('').allow(null),
+    balanceSheet: Joi.string().valid(['assets', 'liabilities', 'equity', 'retained-earnings']),
+    balanceSheetSubcategory: Joi.string().allow('').allow(null),
+    source: Joi.string().valid(['preset', 'custom', 'system']),
+    initialQuantity: Joi.number(),
+    unitPrice: Joi.number(),
+    assetUsefulLife: Joi.number(),
+    sortOrder: Joi.number()
+  });
 
   // Method Implementation
 
@@ -34,12 +75,21 @@ module.exports = (Flow) => {
       });
   };
 
-  Flow._create = (model, req) => {
+  Flow._create = (body, req) => {
 
-    return appendUser(model, req.accessToken)
-      .then((data) => {
+    const { error } = Joi.validate(body, flowSchema);
+    if (error) {
+      error.status = 400;
+      return Promise.reject(error);
+    }
+
+    // TODO Ensure user owns entity
+    const data = Object.assign({}, body);
+
+    return appendUser(data, req)
+      .then((model) => {
         const options = {
-          json: Flow.mapModelToData(data),
+          json: Flow.mapModelToData(model),
           headers: {
             'content-type': 'application/json'
           }
@@ -54,19 +104,27 @@ module.exports = (Flow) => {
       });
   };
 
-  Flow._updateById = (id, model, req) => {
+  Flow._updateById = (id, data) => {
 
+    const { error } = Joi.validate(data, updateFlowSchema);
+    if (error) {
+      error.status = 400;
+      return Promise.reject(error);
+    }
+
+    // TODO Add role owner check to ensure user owns entity
+    const model = Object.assign({}, data);
     model.id = id;
-    return appendUser(model, req.accessToken)
-      .then((data) => {
-        const options = {
-          json: Flow.mapModelToData(data),
-          headers: {
-            'content-type': 'application/json'
-          }
-        };
-        return request.putAsync(`https://testapi.dukketta.com/api/v1/flows/${id}`, options);
-      })
+
+    const options = {
+      json: Flow.mapModelToData(model),
+      headers: {
+        'content-type': 'application/json'
+      }
+    };
+
+    // TODO Add role owner to check object belongs to user
+    return request.putAsync(`https://testapi.dukketta.com/api/v1/flows/${id}`, options)
       .then((res) => {
         if (res.statusCode >= 300) {
           return common.errorResponse(res.statusCode);
@@ -247,6 +305,47 @@ module.exports = (Flow) => {
         return FlowSeasonality.mapDataToModel(res.body);
       });
   };
+
+  Flow.rearrangeById = (id, data, req) => {
+
+    const { Assembly } = app.models;
+    const { fromIndex, toIndex, toAssemblyId } = data;
+
+    // TODO ensure user owns object
+    let flow = null;
+    return Flow
+      ._findById(id)
+      .then((f) => {
+        flow = f.toJSON();
+        // check if flow is moved to another assembly
+        if (flow.assemblyId === toAssemblyId) {
+          return flow;
+        }
+        // TODO check if target assembly id belongs to user
+        return flow;
+      })
+      .then(() => Assembly.find_Flows(toAssemblyId))
+      .then((flows) => {
+
+        const items = flows.map(f => f.toJSON());
+        // Remove source flow if in collection
+        if (items.find(item => item.id === flow.id)) {
+          items.splice(fromIndex, 1);
+        }
+        items.splice(toIndex, 0, flow);
+
+        const promises = items.reduce((arr, obj, idx) => {
+          const newData = {
+            assemblyId: toAssemblyId,
+            sortOrder: idx
+          };
+          arr.push(Flow._updateById(obj.id, newData, req));
+          return arr;
+        }, []);
+        return Promise.all(promises);
+      });
+  };
+
 
 
   // Rest Remoting Definitions
@@ -499,12 +598,48 @@ module.exports = (Flow) => {
     }
   });
 
+  Flow.remoteMethod('rearrangeById', {
+    'accepts': [
+      {
+        'arg': 'id',
+        'type': 'string',
+        'http': {
+          'source': 'path'
+        }
+      },
+      {
+        'arg': 'data',
+        'type': 'object',
+        'http': {
+          'source': 'body'
+        }
+      },
+      {
+        'arg': 'req',
+        'type': 'object',
+        'http': {
+          'source': 'req'
+        }
+      }
+    ],
+    'returns': {
+      'root': true,
+      'type': ['assembly']
+    },
+    'http': {
+      'verb': 'put',
+      'path': '/:id/rearrange'
+    }
+  });
+
   // Hooks
 
-  function appendUser(model, accessToken) {
+  // Utility methods
+  function appendUser(model, req) {
 
     const fkBelongToName = 'userId';
-    const { userId } = accessToken;
+
+    const userId = common.getUserId(req);
     const modelUserId = model[fkBelongToName];
 
     if (!modelUserId || modelUserId === userId) {
