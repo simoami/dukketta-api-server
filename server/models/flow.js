@@ -212,10 +212,7 @@ module.exports = (Flow) => {
         if (res.quantity.statusCode >= 300) {
           return common.errorResponse(res.quantity.statusCode);
         }
-        const merged = Object.assign(Object.assign({}, res.price.body), res.quantity.body);
-
-        // dynamically calculate the price and quantity totals
-        return FlowGrowth.regenerateValues(merged, res.properties.unitPrice, res.properties.initialQuantity);
+        return Object.assign(Object.assign({}, res.price.body), res.quantity.body);
       })
       .then(d => FlowGrowth.mapDataToModel(d));
   };
@@ -256,10 +253,7 @@ module.exports = (Flow) => {
         if (res.quantity.statusCode >= 300) {
           return common.errorResponse(res.quantity.statusCode);
         }
-        const merged = Object.assign(Object.assign({}, res.price.body), res.quantity.body);
-
-        // dynamically calculate the price and quantity totals
-        return FlowGrowth.regenerateValues(merged, res.properties.unitPrice, res.properties.initialQuantity);
+        return Object.assign(Object.assign({}, res.price.body), res.quantity.body);
       })
       .then(d => FlowGrowth.mapDataToModel(d));
   };

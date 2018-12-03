@@ -10,16 +10,12 @@ module.exports = (FlowGrowth) => {
     model.priceGrowthType = data.priceGrowthType || [];
     model.quantityGrowthValues = data.quantityGrowthValues || [];
     model.quantityGrowthType = data.quantityGrowthType || [];
-    model.priceValues = data.priceValues || [];
-    model.quantityValues = data.quantityValues || [];
 
     const timespan = getTimespan(model) * 12;
     model.priceGrowthValues = toFixedValueLength(model.priceGrowthValues, timespan);
     model.quantityGrowthValues = toFixedValueLength(model.quantityGrowthValues, timespan);
     model.priceGrowthType = toFixedTypeLength(model.priceGrowthType, timespan);
     model.quantityGrowthType = toFixedTypeLength(model.quantityGrowthType, timespan);
-    model.priceValues = toFixedValueLength(model.priceValues, timespan);
-    model.quantityValues = toFixedValueLength(model.quantityValues, timespan);
     return new FlowGrowth(model);
   };
 
@@ -34,31 +30,6 @@ module.exports = (FlowGrowth) => {
     data.quantityGrowthValues = toFixedValueLength(model.quantityGrowthValues, timespan);
     data.priceGrowthType = toFixedTypeLength(model.priceGrowthType, timespan);
     data.quantityGrowthType = toFixedTypeLength(model.quantityGrowthType, timespan);
-    return data;
-  };
-
-  FlowGrowth.regenerateValues = (data, unitPrice, initialQuantity) => {
-
-    const priceArray = [];
-    const quantityArray = [];
-
-    data.priceGrowthValues.forEach((v, index) => {
-
-      const priceGrowth = data.priceGrowthValues[index];
-      const quantityGrowth = data.quantityGrowthValues[index];
-      const priceGrowthType = data.priceGrowthType[index];
-      const quantityGrowthType = data.quantityGrowthType[index];
-
-      const priorPrice = index === 0 ? (unitPrice || 0) : priceArray[index - 1];
-      const priorQuantity = index === 0 ? (initialQuantity || 0) : quantityArray[index - 1];
-      const price = priceGrowthType === 'percent' ? Math.round(priorPrice * (100 + priceGrowth)) / 100 : priorPrice + priceGrowth;
-      const quantity = quantityGrowthType === 'percent' ? Math.round(priorQuantity * (100 + quantityGrowth)) / 100 : priorQuantity + quantityGrowth;
-
-      priceArray.push(price);
-      quantityArray.push(quantity);
-    });
-    data.priceValues = priceArray;
-    data.quantityValues = quantityArray;
     return data;
   };
 
