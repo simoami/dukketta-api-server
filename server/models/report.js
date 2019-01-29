@@ -10,7 +10,7 @@ module.exports = (Report) => {
 
   // Method Implementation
 
-  Report.getBalanceSheet = (modelType, id, source, categorized) => {
+  Report.getBalanceSheet = (modelType, id, source) => {
 
     const { error: error1 } = Joi.validate(id, Joi.string().required());
     if (error1) {
@@ -23,10 +23,9 @@ module.exports = (Report) => {
       return Promise.reject(error2);
     }
 
-    const variant = categorized ? '-cat' : '';
     const url = !source || source === 'yearly' ?
-      `https://testapi.dukketta.com/api/v1/flows/${id}/annual-bs${variant}` :
-      `https://testapi.dukketta.com/api/v1/flows/${id}/monthly-bs${variant}/${source}`;
+      `https://testapi.dukketta.com/api/v1/flows/${id}/annual-bs-cat` :
+      `https://testapi.dukketta.com/api/v1/flows/${id}/monthly-bs-cat/${source}`;
 
     const options = {
       json: true,
@@ -43,7 +42,7 @@ module.exports = (Report) => {
       });
   };
 
-  Report.getCashFlow = (modelType, id, source, categorized) => {
+  Report.getCashFlow = (modelType, id, source) => {
 
     const { error: error1 } = Joi.validate(id, Joi.string().required());
     if (error1) {
@@ -56,10 +55,9 @@ module.exports = (Report) => {
       return Promise.reject(error2);
     }
 
-    const variant = categorized ? '-cat' : '';
     const url = !source || source === 'yearly' ?
-      `https://testapi.dukketta.com/api/v1/flows/${id}/annual-cf${variant}` :
-      `https://testapi.dukketta.com/api/v1/flows/${id}/monthly-cf${variant}/${source}`;
+      `https://testapi.dukketta.com/api/v1/flows/${id}/annual-cf-cat` :
+      `https://testapi.dukketta.com/api/v1/flows/${id}/monthly-cf-cat/${source}`;
 
     const options = {
       json: true,
@@ -76,7 +74,7 @@ module.exports = (Report) => {
       });
   };
 
-  Report.getProfitLoss = (modelType, id, source, categorized) => {
+  Report.getProfitLoss = (modelType, id, source) => {
 
     const { error: error1 } = Joi.validate(id, Joi.string().required());
     if (error1) {
@@ -89,10 +87,9 @@ module.exports = (Report) => {
       return Promise.reject(error2);
     }
 
-    const variant = categorized ? '-cat' : '';
     const url = !source || source === 'yearly' ?
-      `https://testapi.dukketta.com/api/v1/flows/${id}/annual-pl${variant}` :
-      `https://testapi.dukketta.com/api/v1/flows/${id}/monthly-pl${variant}/${source}`;
+      `https://testapi.dukketta.com/api/v1/flows/${id}/annual-pl-cat` :
+      `https://testapi.dukketta.com/api/v1/flows/${id}/monthly-pl-cat/${source}`;
 
     const options = {
       json: true,
@@ -133,13 +130,6 @@ module.exports = (Report) => {
         'http': {
           'source': 'query'
         }
-      },
-      {
-        'arg': 'categorized',
-        'type': 'boolean',
-        'http': {
-          'source': 'query'
-        }
       }
     ],
     'returns': {
@@ -174,13 +164,6 @@ module.exports = (Report) => {
         'http': {
           'source': 'query'
         }
-      },
-      {
-        'arg': 'categorized',
-        'type': 'boolean',
-        'http': {
-          'source': 'query'
-        }
       }
     ],
     'returns': {
@@ -212,13 +195,6 @@ module.exports = (Report) => {
       {
         'arg': 'period',
         'type': 'string',
-        'http': {
-          'source': 'query'
-        }
-      },
-      {
-        'arg': 'categorized',
-        'type': 'boolean',
         'http': {
           'source': 'query'
         }
