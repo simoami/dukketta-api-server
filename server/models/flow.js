@@ -17,6 +17,11 @@ module.exports = (Flow) => {
   Flow.validatesLengthOf('name', { min: 1, max: 80 });
   Flow.validatesLengthOf('description', { min: 1, max: 255 });
 
+  const flowDuplicateSchema = Joi.object().keys({
+    name: Joi.string().min(1).max(80).required(),
+    description: Joi.string().max(255).allow('').allow(null)
+  });
+
   const flowSchema = Joi.object().keys({
     id: Joi.string().guid(),
     name: Joi.string().min(1).max(80).required(),
@@ -341,6 +346,27 @@ module.exports = (Flow) => {
   };
 
 
+  Flow.duplicateById = (id, data, req) => {
+
+    const { error } = Joi.validate(data, flowDuplicateSchema);
+    if (error) {
+      error.status = 400;
+      return Promise.reject(error);
+    }
+
+    // TODO Add role owner to check object belongs to user
+    return Flow
+      ._findById(id)
+      .then(f => f.toJSON())
+      .then((flow) => {
+        const newFlow = Object.assign({}, flow);
+        newFlow.name = data.name || `${newFlow.name} copy`;
+        newFlow.description = data.description;
+        delete newFlow.id;
+        delete newFlow.userId;
+        return Flow._create(newFlow, req);
+      });
+  };
 
   // Rest Remoting Definitions
 
@@ -623,6 +649,40 @@ module.exports = (Flow) => {
     'http': {
       'verb': 'put',
       'path': '/:id/rearrange'
+    }
+  });
+
+  Flow.remoteMethod('duplicateById', {
+    'accepts': [
+      {
+        'arg': 'id',
+        'type': 'string',
+        'http': {
+          'source': 'path'
+        }
+      },
+      {
+        'arg': 'data',
+        'type': 'object',
+        'http': {
+          'source': 'body'
+        }
+      },
+      {
+        'arg': 'req',
+        'type': 'object',
+        'http': {
+          'source': 'req'
+        }
+      }
+    ],
+    'returns': {
+      'root': true,
+      'type': 'flow'
+    },
+    'http': {
+      'verb': 'post',
+      'path': '/:id/duplicate'
     }
   });
 

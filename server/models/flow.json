@@ -87,7 +87,8 @@
         "update_Growth",
         "get_Seasonality",
         "update_Seasonality",
-        "rearrangeById"
+        "rearrangeById",
+        "duplicateById"
       ]
     }
   ],
