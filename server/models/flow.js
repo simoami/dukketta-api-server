@@ -354,18 +354,30 @@ module.exports = (Flow) => {
       return Promise.reject(error);
     }
 
+    let newFlow = {};
+
     // TODO Add role owner to check object belongs to user
     return Flow
       ._findById(id)
       .then(f => f.toJSON())
       .then((flow) => {
-        const newFlow = Object.assign({}, flow);
-        newFlow.name = data.name || `${newFlow.name} copy`;
-        newFlow.description = data.description;
-        delete newFlow.id;
-        delete newFlow.userId;
-        return Flow._create(newFlow, req);
-      });
+        const f = Object.assign({}, flow);
+        f.name = data.name || `${f.name} copy`;
+        f.description = data.description;
+        delete f.id;
+        delete f.userId;
+        return Flow._create(f, req);
+      })
+      .then((flow) => {
+        newFlow = flow;
+      })
+      .then(() => Flow.get_Pricing(id))
+      .then(pricing => Flow.update_Pricing(newFlow.id, pricing))
+      .then(() => Flow.get_Growth(id))
+      .then(growth => Flow.update_Growth(newFlow.id, growth))
+      .then(() => Flow.get_Seasonality(id))
+      .then(seasonality => Flow.update_Seasonality(newFlow.id, seasonality))
+      .then(() => newFlow);
   };
 
   // Rest Remoting Definitions
