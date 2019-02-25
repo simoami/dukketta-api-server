@@ -10,7 +10,11 @@
   "mixins": {
     "DisableAllMethods": {
       "expose": [
+        "create",
         "findById",
+        "replace",
+        "patchAttributes",
+        "deleteById",
         "prototype.__get__entities",
         "prototype.__create__entities",
         "prototype.__updateById__entities",
@@ -47,6 +51,9 @@
     },
     "currency": {
       "type": "string"
+    },
+    "templateId": {
+      "type": "string"
     }
   },
   "validations": [],
@@ -56,6 +63,11 @@
       "model": "entity",
       "foreignKey": "projectId",
       "options": {}
+    },
+    "user": {
+      "type": "belongsTo",
+      "model": "user",
+      "foreignKey": "userId"
     }
   },
   "acls": [
