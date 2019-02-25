@@ -196,20 +196,19 @@ module.exports = (Entity) => {
   Entity.afterRemote('create', (ctx, inst, next) => {
 
     // Create the default assembly after Create Entity, if requested.
-    if (inst.createDefaultAssembly) {
-      const { Assembly } = app.models;
-
-      Assembly
-        ._create({
-          name: 'Default',
-          description: '',
-          entityId: inst.id,
-          projectId: inst.projectId
-        }, ctx.req)
-        .then(() => next());
+    if (!inst.createDefaultAssembly) {
+      next();
       return;
     }
-    next();
+    const { Assembly } = app.models;
+    Assembly
+      ._create({
+        name: 'Default',
+        description: '',
+        entityId: inst.id,
+        projectId: inst.projectId
+      }, ctx.req)
+      .then(() => next());
   });
 
     // Functions

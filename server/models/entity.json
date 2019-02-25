@@ -98,7 +98,6 @@
       "principalId": "$owner",
       "permission": "ALLOW",
       "property": [
-        "create",
         "findById",
         "patchAttributes",
         "deleteById",
