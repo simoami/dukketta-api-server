@@ -5,7 +5,7 @@ metadata:
   labels:
     app: apiserver
 spec:
-  type: ClusterIP
+  type: NodePort
   sessionAffinity: None
   selector:
     app: apiserver
