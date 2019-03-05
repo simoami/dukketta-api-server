@@ -86,7 +86,7 @@ workflows:
       - build_test
       - deploy_to_dev:
           requires:
-            - build_and_test
+            - build_test
           filters:
             branches:
               only:
