@@ -13,6 +13,9 @@ function build {
     REPO_NAME="dukketta/${APP_NAME}"
     IMAGE_NAME="dukketta/${APP_NAME}:${BRANCH}"
     REGISTRY_IMAGE_NAME=$REGISTRY_URL/$GOOGLE_PROJECT_ID/$APP_NAME
+    echo ${REGISTRY_IMAGE_NAME}
+    echo $REGISTRY_IMAGE_NAME
+    echo "${IMAGE_NAME} ${REGISTRY_IMAGE_NAME}:${BRANCH}-${HASH}"
     docker build \
       --build-arg COMMIT_REF=${CIRCLE_SHA1} \
       --build-arg BUILD_DATE=`date -u +”%Y-%m-%dT%H:%M:%SZ”` \
