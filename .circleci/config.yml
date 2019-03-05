@@ -7,15 +7,8 @@ jobs:
   deploy:
     docker:
       # specify the version you desire here
-      - image: circleci/node:7.10
-
-      # Specify service dependencies here if necessary
-      # CircleCI maintains a library of pre-built images
-      # documented at https://circleci.com/docs/2.0/circleci-images/
-      # - image: circleci/mongo:3.4.4
-
+      - image: circleci/node:10
     working_directory: ~/app
-
     steps:
       - checkout
       - run:
@@ -31,29 +24,30 @@ jobs:
             echo 'export IMAGE_NAME="$REPO_NAME:$CIRCLE_BRANCH"' >> $BASH_ENV
             echo 'export REGISTRY_IMAGE_NAME="$REGISTRY_URL/$PROJECT_ID/$APP_NAME"' >> $BASH_ENV
 
-    # Download and cache dependencies
+      # Download and cache dependencies
       - restore_cache:
           keys:
           - v1-dependencies-{{ checksum "package.json" }}
           # fallback to using the latest cache if no exact match is found
           - v1-dependencies-
-
-      - run: npm install
+      - run:
+          name: Install dependencies
+          command: npm install
       - save_cache:
           paths:
             - node_modules
           key: v1-dependencies-{{ checksum "package.json" }}
-
-      # run tests!
-      - run: npm test
+      - run:
+          name: Run tests
+          command: npm test
 
       - setup_remote_docker
       - run:
-        #- npm install -g yarn
-        - npm install --silent
-        - if [[ -e ~/docker/image.tar ]]; then docker load -i ~/docker/image.tar; fi
-        - bin/build.sh $APP_NAME
-        - mkdir -p ~/docker; docker save $IMAGE_NAME > ~/docker/image.tar
+          name: Build Docker image
+          command: |
+            if [[ -e ~/docker/image.tar ]]; then docker load -i ~/docker/image.tar; fi
+            bin/build.sh $APP_NAME
+            mkdir -p ~/docker; docker save $IMAGE_NAME > ~/docker/image.tar
 
       # deploy
       - run:
