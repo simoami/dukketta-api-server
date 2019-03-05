@@ -18,8 +18,20 @@ jobs:
 
     steps:
       - checkout
+      - run:
+          name: "Setup custom environment variables"
+          command: |
+            echo 'export CLUSTER_NAME="dukketta-cluster"' >> $BASH_ENV
+            echo 'export CLOUDSDK_COMPUTE_ZONE="us-east1-b"' >> $BASH_ENV
+            echo 'export PROJECT_ID="wide-hexagon-233522"' >> $BASH_ENV
+            echo 'export REGISTRY_URL="us.gcr.io"' >> $BASH_ENV
+            echo 'export APP_NAME="apiservice"' >> $BASH_ENV
+            echo 'export ORG_NAME="dukketta"' >> $BASH_ENV
+            echo 'export REPO_NAME="$ORG_NAME/$APP_NAME"' >> $BASH_ENV
+            echo 'export IMAGE_NAME="$REPO_NAME:$CIRCLE_BRANCH"' >> $BASH_ENV
+            echo 'export REGISTRY_IMAGE_NAME="$REGISTRY_URL/$PROJECT_ID/$APP_NAME"' >> $BASH_ENV
 
-      # Download and cache dependencies
+    # Download and cache dependencies
       - restore_cache:
           keys:
           - v1-dependencies-{{ checksum "package.json" }}
@@ -35,16 +47,33 @@ jobs:
       # run tests!
       - run: npm test
 
+      - setup_remote_docker
+      - run:
+        #- npm install -g yarn
+        - npm install --silent
+        - if [[ -e ~/docker/image.tar ]]; then docker load -i ~/docker/image.tar; fi
+        - bin/build.sh $APP_NAME
+        - mkdir -p ~/docker; docker save $IMAGE_NAME > ~/docker/image.tar
+
       # deploy
       - run:
-          name: Installing deployment dependencies
+          name: Configure Google Cloud
           working_directory: /
           command: |
-            sudo npm install -g @maxdome/eb-deploy
+            sudo /opt/google-cloud-sdk/bin/gcloud --quiet components update --version 157.0.0
+            sudo /opt/google-cloud-sdk/bin/gcloud --quiet components update --version 157.0.0 kubectl
+            sudo chown -R ubuntu:ubuntu /home/ubuntu/.config
+            echo $ACCT_AUTH | base64 --decode -i > ${HOME}/service-key.json
+            gcloud auth activate-service-account --key-file ${HOME}/service-key.json
+            gcloud config set project $PROJECT_ID
+            gcloud --quiet config set container/cluster $CLUSTER_NAME
+            gcloud config set compute/zone ${CLOUDSDK_COMPUTE_ZONE}
+            gcloud --quiet container clusters get-credentials $CLUSTER_NAME
 
       - run:
           name: Deploying
-          command: eb-deploy -a dukketta-api -e dukketta-api-test --region us-west-2
+          command: bin/deploy.sh $APP_NAME
+
 
 workflows:
   version: 2

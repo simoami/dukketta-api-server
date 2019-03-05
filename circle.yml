@@ -2,12 +2,12 @@ machine:
   node:
     version: 6.10.0
   environment:
-    CLUSTER_NAME: hipsync
+    CLUSTER_NAME: dukketta-cluster
     CLOUDSDK_COMPUTE_ZONE: us-east1-b
-    PROJECT_ID: airy-ripple-98507
+    PROJECT_ID: wide-hexagon-233522
     REGISTRY_URL: us.gcr.io
-    APP_NAME: auth
-    ORG_NAME: hipsync
+    APP_NAME: apiservice
+    ORG_NAME: dukketta
     REPO_NAME: $ORG_NAME/$APP_NAME
     IMAGE_NAME: $REPO_NAME:$CIRCLE_BRANCH
     REGISTRY_IMAGE_NAME: $REGISTRY_URL/$PROJECT_ID/$APP_NAME

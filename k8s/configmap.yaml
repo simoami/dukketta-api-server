@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: service-config
+  namespace: default
+data:
+  NEO4J_URL: 10.142.0.3
+  NEO4J_USER: neo4j
+  NEO4J_PASS: ***REMOVED***
+  S3_KEY_ID: ***REMOVED***
+  S3_PUBLIC_USER_FILES: public/profiles/{userId}
+  S3_SECRET: ***REMOVED***
+  FOURSQUARE_SECRET: ***REMOVED***
+  IMAGES_MAX_MEDIA_PER_ACTIVITY: 4
+

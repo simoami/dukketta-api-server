@@ -1,0 +1,17 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: apiserver
+  labels:
+    app: apiserver
+spec:
+  type: LoadBalancer
+  sessionAffinity: None
+  selector:
+    app: apiserver
+    tier: backend
+  ports:
+  - port: 80
+    targetPort: 3000
+    protocol: TCP
+    name: http
