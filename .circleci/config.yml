@@ -65,6 +65,7 @@ jobs:
           command: |
             if [[ -e ~/docker/image.tar ]]; then docker load -i ~/docker/image.tar; fi
             bin/build.sh $APP_NAME
+            echo $IMAGE_NAME
             mkdir -p ~/docker; docker save $IMAGE_NAME > ~/docker/image.tar
 
       - run:
