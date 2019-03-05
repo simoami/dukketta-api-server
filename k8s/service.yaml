@@ -5,13 +5,13 @@ metadata:
   labels:
     app: apiserver
 spec:
-  type: LoadBalancer
+  type: ClusterIP
   sessionAffinity: None
   selector:
     app: apiserver
     tier: backend
   ports:
-  - port: 80
+  - name: http
+    port: 80
     targetPort: 3000
     protocol: TCP
-    name: http
