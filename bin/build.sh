@@ -14,8 +14,8 @@ function build {
     IMAGE_NAME="dukketta/${APP_NAME}:${BRANCH}"
     REGISTRY_IMAGE_NAME=$REGISTRY_URL/$PROJECT_ID/$APP_NAME
     docker build --rm=false -t $IMAGE_NAME .
-    docker tag -f $IMAGE_NAME $REGISTRY_IMAGE_NAME:$BRANCH-${HASH}
-    docker tag -f $IMAGE_NAME $REGISTRY_IMAGE_NAME:$BRANCH-latest
+    docker tag $IMAGE_NAME $REGISTRY_IMAGE_NAME:$BRANCH-${HASH}
+    docker tag $IMAGE_NAME $REGISTRY_IMAGE_NAME:$BRANCH-latest
   )
 }
 
