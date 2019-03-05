@@ -17,10 +17,8 @@ function build {
       --build-arg COMMIT_REF=${CIRCLE_SHA1} \
       --build-arg BUILD_DATE=`date -u +”%Y-%m-%dT%H:%M:%SZ”` \
       --rm=false -t $IMAGE_NAME .
-    docker tag $IMAGE_NAME $REGISTRY_IMAGE_NAME:$BRANCH-${HASH}
-    docker tag $IMAGE_NAME $REGISTRY_IMAGE_NAME:$BRANCH-latest
-    #            gcloud auth print-access-token | docker login -u oauth2accesstoken --password-stdin https://eu.gcr.io
-    #            docker push eu.gcr.io/${GOOGLE_PROJECT_ID}/${APP_NAME}:${CIRCLE_SHA1}
+    docker tag ${IMAGE_NAME} ${REGISTRY_IMAGE_NAME}:${BRANCH}-${HASH}
+    docker tag ${IMAGE_NAME} ${REGISTRY_IMAGE_NAME}:${BRANCH}-latest
   )
 }
 
