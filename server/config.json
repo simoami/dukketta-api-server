@@ -23,5 +23,8 @@
   "publicServerUrl": "http://localhost:5000",
   "passwordResetUrl": "/#/reset-password",
   "verifiedUrl": "/#/verified",
-  "sendgrid": {}
+  "sendgrid": {},
+  "reportingService": {
+    "url": "http://localhost:8080"
+  }
 }
