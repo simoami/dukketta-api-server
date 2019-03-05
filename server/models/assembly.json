@@ -1,10 +1,35 @@
 {
   "name": "assembly",
   "plural": "assemblies",
-  "base": "Model",
+  "base": "PersistedModel",
   "idInjection": true,
   "options": {
     "validateUpsert": true
+  },
+  "replaceOnPUT": false,
+  "mixins": {
+    "DisableAllMethods": {
+      "expose": [
+        "create",
+        "findById",
+        "replace",
+        "patchAttributes",
+        "deleteById"
+      ]
+    },
+    "Timestamp": true,
+    "CascadeDelete": {
+      "relations": [
+        "flows"
+      ],
+      "deepDelete": true
+    }
+  },
+  "scope": {
+    "include": [
+      "flows"
+    ],
+    "order": "createdAt ASC"
   },
   "properties": {
     "id": {
@@ -22,6 +47,22 @@
   },
   "validations": [],
   "relations": {
+    "flows": {
+      "type": "hasMany",
+      "model": "flow",
+      "foreignKey": "assemblyId",
+      "options": {}
+    },
+    "entity": {
+      "type": "belongsTo",
+      "model": "entity",
+      "foreignKey": "entityId"
+    },
+    "project": {
+      "type": "belongsTo",
+      "model": "project",
+      "foreignKey": "projectId"
+    },
     "user": {
       "type": "belongsTo",
       "model": "user",
@@ -39,18 +80,18 @@
       "principalType": "ROLE",
       "principalId": "$authenticated",
       "permission": "ALLOW",
-      "property": "_create"
+      "property": "*"
     },
     {
       "principalType": "ROLE",
       "principalId": "$authenticated",
       "permission": "ALLOW",
       "property": [
-        "_find",
-        "_findById",
-        "_updateById",
-        "_deleteById",
-        "find_Flows",
+        "create",
+        "find",
+        "findById",
+        "updateById",
+        "deleteById",
         "rearrangeById"
       ]
     }

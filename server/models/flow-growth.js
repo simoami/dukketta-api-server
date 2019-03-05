@@ -5,17 +5,13 @@ module.exports = (FlowGrowth) => {
     if (!data) {
       return data;
     }
-    const model = {};
-    model.priceGrowthValues = data.priceGrowthValues || [];
-    model.priceGrowthType = data.priceGrowthType || [];
-    model.quantityGrowthValues = data.quantityGrowthValues || [];
-    model.quantityGrowthType = data.quantityGrowthType || [];
+    const model = { flowId: data.flowId };
+    model.price = data.price || [];
+    model.quantity = data.quantity || [];
 
     const timespan = getTimespan(model) * 12;
-    model.priceGrowthValues = toFixedValueLength(model.priceGrowthValues, timespan);
-    model.quantityGrowthValues = toFixedValueLength(model.quantityGrowthValues, timespan);
-    model.priceGrowthType = toFixedTypeLength(model.priceGrowthType, timespan);
-    model.quantityGrowthType = toFixedTypeLength(model.quantityGrowthType, timespan);
+    model.price = toFixedValueLength(model.price, timespan);
+    model.quantity = toFixedValueLength(model.quantity, timespan);
     return new FlowGrowth(model);
   };
 
@@ -26,10 +22,8 @@ module.exports = (FlowGrowth) => {
     const timespan = getTimespan(model) * 12;
     const data = {};
 
-    data.priceGrowthValues = toFixedValueLength(model.priceGrowthValues, timespan);
-    data.quantityGrowthValues = toFixedValueLength(model.quantityGrowthValues, timespan);
-    data.priceGrowthType = toFixedTypeLength(model.priceGrowthType, timespan);
-    data.quantityGrowthType = toFixedTypeLength(model.quantityGrowthType, timespan);
+    data.price = toFixedValueLength(model.price, timespan);
+    data.quantity = toFixedValueLength(model.quantity, timespan);
     return data;
   };
 
@@ -44,21 +38,10 @@ module.exports = (FlowGrowth) => {
     return newArr;
   }
 
-  function toFixedTypeLength(arr, len, value = 'percent') {
-    const delta = len - arr.length;
-    let newArr;
-    if (delta < 0) {
-      newArr = arr.slice(0, len);
-    } else {
-      newArr = arr.concat(getZeroArray(delta).fill(value));
-    }
-    return newArr;
-  }
-
   function maxLen(model) {
-    const len = Math.max((model.priceGrowthValues || []).length, (model.quantityGrowthValues || []).length);
+    const len = Math.max((model.price || []).length, (model.quantity || []).length);
     for (let i = len; i--;) {
-      if (model.priceGrowthValues[i] > 0 || model.quantityGrowthValues[i] > 0) {
+      if (model.price[i] > 0 || model.quantity[i] > 0) {
         return i + 1;
       }
     }

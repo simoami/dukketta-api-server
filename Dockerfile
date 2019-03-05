@@ -1,4 +1,4 @@
-FROM node:carbon-alpine
+FROM node:10-alpine
 
 # Global NPM dependencies
 # RUN npm install pm2 -g
@@ -21,6 +21,10 @@ ARG MONGODB_USER
 ENV MONGODB_USER ${MONGODB_USER:-dukketta-user}
 ARG MONGODB_PASSWORD
 ENV MONGODB_PASSWORD ${MONGODB_PASSWORD}
+ARG COMMIT_REF
+ARG BUILD_DATE
+ENV APP_COMMIT_REF=${COMMIT_REF}
+ENV APP_BUILD_DATE=${BUILD_DATE}
 
 # Downstream dependency install
 COPY package.json /usr/src/app/

@@ -27,16 +27,6 @@ jobs:
   deploy_to_dev:
     docker:
       - image: google/cloud-sdk
-    environment:
-      - GOOGLE_CLUSTER_NAME: dukketta-cluster
-      - GOOGLE_COMPUTE_ZONE: us-east1-b
-      - GOOGLE_PROJECT_ID: wide-hexagon-233522
-      - REGISTRY_URL: us.gcr.io
-      - APP_NAME: apiservice
-      - ORG_NAME: dukketta
-      - REPO_NAME: $ORG_NAME/$APP_NAME
-      - IMAGE_NAME: $REPO_NAME:$CIRCLE_BRANCH
-      - REGISTRY_IMAGE_NAME: $REGISTRY_URL/$GOOGLE_PROJECT_ID/$APP_NAME
     steps:
       - checkout
       - run:
@@ -69,7 +59,6 @@ jobs:
           command: |
             if [[ -e ~/docker/image.tar ]]; then docker load -i ~/docker/image.tar; fi
             bin/build.sh $APP_NAME
-            echo $IMAGE_NAME
             mkdir -p ~/docker; docker save $IMAGE_NAME > ~/docker/image.tar
 
       - run:

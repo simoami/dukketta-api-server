@@ -46,7 +46,7 @@
     "public": true
   },
   "assembly": {
-    "dataSource": null,
+    "dataSource": "nosqlDS",
     "public": true
   },
   "preset-assembly": {
@@ -54,19 +54,19 @@
     "public": false
   },
   "flow": {
-    "dataSource": "db",
+    "dataSource": "nosqlDS",
     "public": true
   },
   "flow-pricing": {
-    "dataSource": null,
+    "dataSource": "nosqlDS",
     "public": false
   },
   "flow-growth": {
-    "dataSource": null,
+    "dataSource": "nosqlDS",
     "public": false
   },
   "flow-seasonality": {
-    "dataSource": null,
+    "dataSource": "nosqlDS",
     "public": false
   },
   "report": {

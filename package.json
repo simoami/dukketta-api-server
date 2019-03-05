@@ -37,8 +37,7 @@
     "eslint-config-airbnb-base": "12.1.0",
     "eslint-config-loopback": "10.0.0",
     "eslint-plugin-import": "2.8.0",
-    "nodemon": "1.14.11",
-    "nsp": "3.1.0"
+    "nodemon": "1.14.11"
   },
   "repository": {
     "type": "",

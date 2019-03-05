@@ -1,41 +1,58 @@
 {
   "name": "flow-growth",
-  "base": "Model",
+  "base": "PersistedModel",
+  "replaceOnPUT": false,
+  "mixins": {
+    "DisableAllMethods": {
+      "expose": [
+        "create",
+        "findById",
+        "replace",
+        "patchAttributes",
+        "deleteById"
+      ]
+    }
+  },
   "hidden": [
     "id"
   ],
   "properties": {
-    "priceGrowthValues": {
+    "price": {
       "type": [
         "number"
       ],
-      "required": true,
       "default": []
     },
-    "priceGrowthType": {
-      "type": [
-        "string"
-      ],
-      "required": true,
-      "default": []
-    },
-    "quantityGrowthValues": {
+    "quantity": {
       "type": [
         "number"
       ],
-      "required": true,
-      "default": []
-    },
-    "quantityGrowthType": {
-      "type": [
-        "string"
-      ],
-      "required": true,
       "default": []
     }
   },
   "validations": [],
   "relations": {},
-  "acls": [],
+  "acls": [
+    {
+      "principalType": "ROLE",
+      "principalId": "$everyone",
+      "permission": "DENY",
+      "property": "*"
+    },
+    {
+      "principalType": "ROLE",
+      "principalId": "$everyone",
+      "permission": "ALLOW",
+      "property": "*"
+    },
+    {
+      "principalType": "ROLE",
+      "principalId": "$authenticated",
+      "permission": "ALLOW",
+      "property": [
+        "create"
+      ]
+    }
+  ],
   "methods": {}
 }

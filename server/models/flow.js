@@ -1,6 +1,6 @@
 const request = require('request');
 const Promise = require('bluebird');
-const common = require('../lib/common');
+// const common = require('../lib/common');
 const app = require('../server');
 const Joi = require('joi');
 
@@ -15,305 +15,232 @@ module.exports = (Flow) => {
   Flow.validatesInclusionOf('balanceSheet', { in: ['assets', 'liabilities', 'equity', 'retained-earnings'], message: 'is not allowed' });
   Flow.validatesInclusionOf('source', { in: ['preset', 'custom', 'system'], allowNull: true });
   Flow.validatesLengthOf('name', { min: 1, max: 80 });
-  Flow.validatesLengthOf('description', { min: 1, max: 255 });
+  Flow.validatesLengthOf('description', {
+    min: 1, max: 255, allowBlank: true, allowNull: true
+  });
 
   const flowDuplicateSchema = Joi.object().keys({
     name: Joi.string().min(1).max(80).required(),
     description: Joi.string().max(255).allow('').allow(null)
   });
 
-  const flowSchema = Joi.object().keys({
-    id: Joi.string().guid(),
-    name: Joi.string().min(1).max(80).required(),
-    description: Joi.string().max(255).allow('').allow(null),
-    assemblyId: Joi.string().guid().required(),
-    entityId: Joi.string().guid(),
-    projectId: Joi.string().guid().required(),
-    type: Joi.string().valid(['inflow', 'outflow']),
-    cashFlow: Joi.string().valid(['operating', 'investing', 'financing']).required(),
-    profitLoss: Joi.string().valid(['direct', 'indirect', 'interest', 'other', 'taxes', 'dividends', 'none']).required(),
-    profitLossSubcategory: Joi.string().allow('').allow(null),
-    balanceSheet: Joi.string().valid(['assets', 'liabilities', 'equity', 'retained-earnings']).required(),
-    balanceSheetSubcategory: Joi.string().allow('').allow(null),
-    source: Joi.string().valid(['preset', 'custom', 'system']),
-    initialQuantity: Joi.number(),
-    unitPrice: Joi.number(),
-    assetUsefulLife: Joi.number(),
-    sortOrder: Joi.number()
-  });
-
-  const updateFlowSchema = Joi.object().keys({
-    id: Joi.string().guid(),
-    name: Joi.string().min(1).max(80),
-    description: Joi.string().max(255).allow('').allow(null),
-    assemblyId: Joi.string().guid(),
-    entityId: Joi.string().guid(),
-    projectId: Joi.string().guid(),
-    type: Joi.string().valid(['inflow', 'outflow']),
-    cashFlow: Joi.string().valid(['operating', 'investing', 'financing']),
-    profitLoss: Joi.string().valid(['direct', 'indirect', 'interest', 'other', 'taxes', 'dividends', 'none']),
-    profitLossSubcategory: Joi.string().allow('').allow(null),
-    balanceSheet: Joi.string().valid(['assets', 'liabilities', 'equity', 'retained-earnings']),
-    balanceSheetSubcategory: Joi.string().allow('').allow(null),
-    source: Joi.string().valid(['preset', 'custom', 'system']),
-    initialQuantity: Joi.number(),
-    unitPrice: Joi.number(),
-    assetUsefulLife: Joi.number(),
-    sortOrder: Joi.number()
-  });
+  // const flowSchema = Joi.object().keys({
+  //   id: Joi.string().guid(),
+  //   name: Joi.string().min(1).max(80).required(),
+  //   description: Joi.string().max(255).allow('').allow(null),
+  //   assemblyId: Joi.string().guid().required(),
+  //   entityId: Joi.string().guid(),
+  //   projectId: Joi.string().guid().required(),
+  //   type: Joi.string().valid(['inflow', 'outflow']),
+  //   cashFlow: Joi.string().valid(['operating', 'investing', 'financing']).required(),
+  //   profitLoss: Joi.string().valid(['direct', 'indirect', 'interest', 'other', 'taxes', 'dividends', 'none']).required(),
+  //   profitLossSubcategory: Joi.string().allow('').allow(null),
+  //   balanceSheet: Joi.string().valid(['assets', 'liabilities', 'equity', 'retained-earnings']).required(),
+  //   balanceSheetSubcategory: Joi.string().allow('').allow(null),
+  //   source: Joi.string().valid(['preset', 'custom', 'system']),
+  //   initialQuantity: Joi.number(),
+  //   unitPrice: Joi.number(),
+  //   assetUsefulLife: Joi.number(),
+  //   sortOrder: Joi.number()
+  // });
+  //
+  // const updateFlowSchema = Joi.object().keys({
+  //   id: Joi.string().guid(),
+  //   name: Joi.string().min(1).max(80),
+  //   description: Joi.string().max(255).allow('').allow(null),
+  //   assemblyId: Joi.string().guid(),
+  //   entityId: Joi.string().guid(),
+  //   projectId: Joi.string().guid(),
+  //   type: Joi.string().valid(['inflow', 'outflow']),
+  //   cashFlow: Joi.string().valid(['operating', 'investing', 'financing']),
+  //   profitLoss: Joi.string().valid(['direct', 'indirect', 'interest', 'other', 'taxes', 'dividends', 'none']),
+  //   profitLossSubcategory: Joi.string().allow('').allow(null),
+  //   balanceSheet: Joi.string().valid(['assets', 'liabilities', 'equity', 'retained-earnings']),
+  //   balanceSheetSubcategory: Joi.string().allow('').allow(null),
+  //   source: Joi.string().valid(['preset', 'custom', 'system']),
+  //   initialQuantity: Joi.number(),
+  //   unitPrice: Joi.number(),
+  //   assetUsefulLife: Joi.number(),
+  //   sortOrder: Joi.number()
+  // });
 
   // Method Implementation
 
-  Flow._findById = (id) => {
-    const options = {
-      json: true,
-      headers: {
-        'content-type': 'application/json'
-      }
-    };
-    return request.getAsync(`https://testapi.dukketta.com/api/v1/flows/${id}`, options)
-      .then((res) => {
-        if (res.statusCode >= 300) {
-          return common.errorResponse(res.statusCode);
-        }
-        return Flow.mapDataToModel(res.body);
-      });
-  };
+  // Flow._findById = (id) => {
+  //   const options = {
+  //     json: true,
+  //     headers: {
+  //       'content-type': 'application/json'
+  //     }
+  //   };
+  //   return request.getAsync(`https://testapi.dukketta.com/api/v1/flows/${id}`, options)
+  //     .then((res) => {
+  //       if (res.statusCode >= 300) {
+  //         return common.errorResponse(res.statusCode);
+  //       }
+  //       return Flow.mapDataToModel(res.body);
+  //     });
+  // };
 
-  Flow._create = (body, req) => {
-
-    const { error } = Joi.validate(body, flowSchema);
-    if (error) {
-      error.status = 400;
-      return Promise.reject(error);
-    }
-
-    // TODO Ensure user owns entity
-    const data = Object.assign({}, body);
-
-    return appendUser(data, req)
-      .then((model) => {
-        const options = {
-          json: Flow.mapModelToData(model),
-          headers: {
-            'content-type': 'application/json'
-          }
-        };
-        return request.postAsync(`https://testapi.dukketta.com/api/v1/assemblies/${data.assemblyId}/flows`, options);
-      })
-      .then((res) => {
-        if (res.statusCode >= 300) {
-          return common.errorResponse(res.statusCode);
-        }
-        return Flow.mapDataToModel(res.body);
-      });
-  };
-
-  Flow._updateById = (id, data) => {
-
-    const { error } = Joi.validate(data, updateFlowSchema);
-    if (error) {
-      error.status = 400;
-      return Promise.reject(error);
-    }
-
-    // TODO Add role owner check to ensure user owns entity
-    const model = Object.assign({}, data);
-    model.id = id;
-
-    const options = {
-      json: Flow.mapModelToData(model),
-      headers: {
-        'content-type': 'application/json'
-      }
-    };
-
-    // TODO Add role owner to check object belongs to user
-    return request.putAsync(`https://testapi.dukketta.com/api/v1/flows/${id}`, options)
-      .then((res) => {
-        if (res.statusCode >= 300) {
-          return common.errorResponse(res.statusCode);
-        }
-        return Flow.mapDataToModel(res.body);
-      });
-  };
-
-  Flow._deleteById = (id) => {
-    const options = {
-      json: true,
-      headers: {
-        'content-type': 'application/json'
-      }
-    };
-    return request.deleteAsync(`https://testapi.dukketta.com/api/v1/flows/${id}`, options)
-      .then((res) => {
-        if (res.statusCode >= 300) {
-          return common.errorResponse(res.statusCode);
-        }
-        return Flow.mapDataToModel(res.body);
-      });
-  };
+  // Flow._create = (body, req) => {
+  //
+  //   const { error } = Joi.validate(body, flowSchema);
+  //   if (error) {
+  //     error.status = 400;
+  //     return Promise.reject(error);
+  //   }
+  //
+  //   // TODO Ensure user owns entity
+  //   const data = Object.assign({}, body);
+  //
+  //   return appendUser(data, req)
+  //     .then((model) => {
+  //       const options = {
+  //         json: Flow.mapModelToData(model),
+  //         headers: {
+  //           'content-type': 'application/json'
+  //         }
+  //       };
+  //       return request.postAsync(`https://testapi.dukketta.com/api/v1/assemblies/${data.assemblyId}/flows`, options);
+  //     })
+  //     .then((res) => {
+  //       if (res.statusCode >= 300) {
+  //         return common.errorResponse(res.statusCode);
+  //       }
+  //       return Flow.mapDataToModel(res.body);
+  //     });
+  // };
+  //
+  // Flow._updateById = (id, data) => {
+  //
+  //   const { error } = Joi.validate(data, updateFlowSchema);
+  //   if (error) {
+  //     error.status = 400;
+  //     return Promise.reject(error);
+  //   }
+  //
+  //   // TODO Add role owner check to ensure user owns entity
+  //   const model = Object.assign({}, data);
+  //   model.id = id;
+  //
+  //   const options = {
+  //     json: Flow.mapModelToData(model),
+  //     headers: {
+  //       'content-type': 'application/json'
+  //     }
+  //   };
+  //
+  //   // TODO Add role owner to check object belongs to user
+  //   return request.putAsync(`https://testapi.dukketta.com/api/v1/flows/${id}`, options)
+  //     .then((res) => {
+  //       if (res.statusCode >= 300) {
+  //         return common.errorResponse(res.statusCode);
+  //       }
+  //       return Flow.mapDataToModel(res.body);
+  //     });
+  // };
+  //
+  // Flow._deleteById = (id) => {
+  //   const options = {
+  //     json: true,
+  //     headers: {
+  //       'content-type': 'application/json'
+  //     }
+  //   };
+  //   return request.deleteAsync(`https://testapi.dukketta.com/api/v1/flows/${id}`, options)
+  //     .then((res) => {
+  //       if (res.statusCode >= 300) {
+  //         return common.errorResponse(res.statusCode);
+  //       }
+  //       return Flow.mapDataToModel(res.body);
+  //     });
+  // };
 
   Flow.get_Pricing = (id) => {
 
     const { FlowPricing } = app.models;
 
-    const options = {
-      json: true,
-      headers: {
-        'content-type': 'application/json'
-      }
+    const defaultPricing = {
+      flowId: id,
+      cash: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      recognition: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      invoice: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     };
 
-    return request.getAsync(`https://testapi.dukketta.com/api/v1/flows/${id}/pricing`, options)
-      .then((res) => {
-        if (res.statusCode >= 300) {
-          return common.errorResponse(res.statusCode);
-        }
-        return FlowPricing.mapDataToModel(res.body);
-      });
+    return FlowPricing.findOrCreate({ flowId: id }, defaultPricing)
+      .then(data => FlowPricing.mapModelToData(data[0]));
   };
 
   Flow.update_Pricing = (id, body) => {
 
     const { FlowPricing } = app.models;
 
-    const options = {
-      json: FlowPricing.mapModelToData(body),
-      headers: {
-        'content-type': 'application/json'
-      }
-    };
-
-    return request.postAsync(`https://testapi.dukketta.com/api/v1/flows/${id}/pricing`, options)
-      .then((res) => {
-        if (res.statusCode >= 300) {
-          return common.errorResponse(res.statusCode);
-        }
-        return FlowPricing.mapDataToModel(res.body);
-      });
+    const instance = FlowPricing.mapDataToModel({ ...body, flowId: id });
+    return FlowPricing.upsertWithWhere({ flowId: id }, instance.toJSON())
+      .then(data => FlowPricing.mapModelToData(data));
   };
 
   Flow.get_Growth = (id) => {
 
     const { FlowGrowth } = app.models;
 
-    const options = {
-      json: true,
-      headers: {
-        'content-type': 'application/json'
-      }
+    const defaultGrowth = {
+      flowId: id,
+      price: [],
+      quantity: []
     };
 
-    return Promise.props({
-      price: request.getAsync(`https://testapi.dukketta.com/api/v1/flows/${id}/forecasting/growth/price`, options),
-      quantity: request.getAsync(`https://testapi.dukketta.com/api/v1/flows/${id}/forecasting/growth/quantity`, options),
-      properties: Flow._findById(id)
-    })
-      .then((res) => {
-        if (res.price.statusCode >= 300) {
-          return common.errorResponse(res.price.statusCode);
-        }
-        if (res.quantity.statusCode >= 300) {
-          return common.errorResponse(res.quantity.statusCode);
-        }
-        return Object.assign(Object.assign({}, res.price.body), res.quantity.body);
-      })
-      .then(d => FlowGrowth.mapDataToModel(d));
+    return FlowGrowth.findOrCreate({ flowId: id }, defaultGrowth)
+      .then(data => FlowGrowth.mapModelToData(data[0]))
+      .then((growth) => {
+        // Update first element in price array to the total of pricing cash row
+        return Flow.get_Pricing(id)
+          .then((pricing) => {
+            const total = pricing.cash.reduce((a, b) => a + b, 0);
+            growth.price[0] = total;
+            return growth;
+          });
+      });
   };
 
   Flow.update_Growth = (id, body) => {
 
     const { FlowGrowth } = app.models;
 
-    const data = FlowGrowth.mapModelToData(body);
-    const options1 = {
-      json: {
-        priceGrowthValues: data.priceGrowthValues,
-        priceGrowthType: data.priceGrowthType
-      },
-      headers: {
-        'content-type': 'application/json'
-      }
-    };
-    const options2 = {
-      json: {
-        quantityGrowthValues: data.quantityGrowthValues,
-        quantityGrowthType: data.quantityGrowthType
-      },
-      headers: {
-        'content-type': 'application/json'
-      }
-    };
-
-    return Promise.props({
-      price: request.postAsync(`https://testapi.dukketta.com/api/v1/flows/${id}/forecasting/growth/price`, options1),
-      quantity: request.postAsync(`https://testapi.dukketta.com/api/v1/flows/${id}/forecasting/growth/quantity`, options2),
-      properties: Flow._findById(id)
-    })
-      .then((res) => {
-        if (res.price.statusCode >= 300) {
-          return common.errorResponse(res.price.statusCode);
-        }
-        if (res.quantity.statusCode >= 300) {
-          return common.errorResponse(res.quantity.statusCode);
-        }
-        return Object.assign(Object.assign({}, res.price.body), res.quantity.body);
-      })
-      .then(d => FlowGrowth.mapDataToModel(d));
+    const instance = FlowGrowth.mapDataToModel({ ...body, flowId: id });
+    return FlowGrowth.upsertWithWhere({ flowId: id }, instance.toJSON())
+      .then(data => FlowGrowth.mapModelToData(data));
   };
 
   Flow.get_Seasonality = (id) => {
 
     const { FlowSeasonality } = app.models;
 
-    const options = {
-      json: true,
-      headers: {
-        'content-type': 'application/json'
-      }
+    const defaultSeasonality = {
+      flowId: id,
+      seasonality: [8.333333, 8.333333, 8.333333, 8.333333, 8.333333, 8.333333, 8.333333, 8.333333, 8.333333, 8.333333, 8.333333, 8.333333]
     };
-
-    return request.getAsync(`https://testapi.dukketta.com/api/v1/flows/${id}/forecasting/seasonality`, options)
-      .then((res) => {
-        if (res.statusCode >= 300) {
-          return common.errorResponse(res.statusCode);
-        }
-        return FlowSeasonality.mapDataToModel(res.body);
-      });
+    return FlowSeasonality.findOrCreate({ flowId: id }, defaultSeasonality)
+      .then(data => FlowSeasonality.mapModelToData(data[0]));
   };
 
   Flow.update_Seasonality = (id, body) => {
 
     const { FlowSeasonality } = app.models;
 
-    const data = FlowSeasonality.mapModelToData(body);
-
-    const options = {
-      json: data,
-      headers: {
-        'content-type': 'application/json'
-      }
-    };
-
-    return request.putAsync(`https://testapi.dukketta.com/api/v1/flows/${id}/forecasting/seasonality`, options)
-      .then((res) => {
-        if (res.statusCode >= 300) {
-          return common.errorResponse(res.statusCode);
-        }
-        return FlowSeasonality.mapDataToModel(res.body);
-      });
+    const instance = FlowSeasonality.mapDataToModel({ ...body, flowId: id });
+    return FlowSeasonality.upsertWithWhere({ flowId: id }, instance.toJSON())
+      .then(data => FlowSeasonality.mapModelToData(data));
   };
 
   Flow.rearrangeById = (id, data, req) => {
 
-    const { Assembly } = app.models;
     const { fromIndex, toIndex, toAssemblyId } = data;
 
     // TODO ensure user owns object
     let flow = null;
     return Flow
-      ._findById(id)
+      .findById(id)
       .then((f) => {
         flow = f.toJSON();
         // check if flow is moved to another assembly
@@ -323,7 +250,7 @@ module.exports = (Flow) => {
         // TODO check if target assembly id belongs to user
         return flow;
       })
-      .then(() => Assembly.find_Flows(toAssemblyId))
+      .then(() => Flow.find({ assemblyId: toAssemblyId }))
       .then((flows) => {
 
         const items = flows.map(f => f.toJSON());
@@ -338,7 +265,7 @@ module.exports = (Flow) => {
             assemblyId: toAssemblyId,
             sortOrder: idx
           };
-          arr.push(Flow._updateById(obj.id, newData, req));
+          arr.push(Flow.updateById(obj.id, newData, req));
           return arr;
         }, []);
         return Promise.all(promises);
@@ -358,7 +285,7 @@ module.exports = (Flow) => {
 
     // TODO Add role owner to check object belongs to user
     return Flow
-      ._findById(id)
+      .findById(id)
       .then(f => f.toJSON())
       .then((flow) => {
         const f = Object.assign({}, flow);
@@ -366,7 +293,7 @@ module.exports = (Flow) => {
         f.description = data.description;
         delete f.id;
         delete f.userId;
-        return Flow._create(f, req);
+        return Flow.create(f, req);
       })
       .then((flow) => {
         newFlow = flow;
@@ -402,86 +329,86 @@ module.exports = (Flow) => {
     }
   });
 
-  Flow.remoteMethod('_create', {
-    'accepts': [
-      {
-        'arg': 'data',
-        'type': 'object',
-        'http': {
-          'source': 'body'
-        }
-      },
-      {
-        'arg': 'req',
-        'type': 'object',
-        'http': {
-          'source': 'req'
-        }
-      }
-    ],
-    'returns': {
-      'root': true,
-      'type': 'flow'
-    },
-    'http': {
-      'verb': 'post',
-      'path': '/'
-    }
-  });
-
-  Flow.remoteMethod('_updateById', {
-    'accepts': [
-      {
-        'arg': 'id',
-        'type': 'string',
-        'http': {
-          'source': 'path'
-        }
-      },
-      {
-        'arg': 'data',
-        'type': 'object',
-        'http': {
-          'source': 'body'
-        }
-      },
-      {
-        'arg': 'req',
-        'type': 'object',
-        'http': {
-          'source': 'req'
-        }
-      }
-    ],
-    'returns': {
-      'root': true,
-      'type': 'flow'
-    },
-    'http': {
-      'verb': 'put',
-      'path': '/:id'
-    }
-  });
-
-  Flow.remoteMethod('_deleteById', {
-    'accepts': [
-      {
-        'arg': 'id',
-        'type': 'string',
-        'http': {
-          'source': 'path'
-        }
-      }
-    ],
-    'returns': {
-      'root': true,
-      'type': 'flow'
-    },
-    'http': {
-      'verb': 'delete',
-      'path': '/:id'
-    }
-  });
+  // Flow.remoteMethod('_create', {
+  //   'accepts': [
+  //     {
+  //       'arg': 'data',
+  //       'type': 'object',
+  //       'http': {
+  //         'source': 'body'
+  //       }
+  //     },
+  //     {
+  //       'arg': 'req',
+  //       'type': 'object',
+  //       'http': {
+  //         'source': 'req'
+  //       }
+  //     }
+  //   ],
+  //   'returns': {
+  //     'root': true,
+  //     'type': 'flow'
+  //   },
+  //   'http': {
+  //     'verb': 'post',
+  //     'path': '/'
+  //   }
+  // });
+  //
+  // Flow.remoteMethod('_updateById', {
+  //   'accepts': [
+  //     {
+  //       'arg': 'id',
+  //       'type': 'string',
+  //       'http': {
+  //         'source': 'path'
+  //       }
+  //     },
+  //     {
+  //       'arg': 'data',
+  //       'type': 'object',
+  //       'http': {
+  //         'source': 'body'
+  //       }
+  //     },
+  //     {
+  //       'arg': 'req',
+  //       'type': 'object',
+  //       'http': {
+  //         'source': 'req'
+  //       }
+  //     }
+  //   ],
+  //   'returns': {
+  //     'root': true,
+  //     'type': 'flow'
+  //   },
+  //   'http': {
+  //     'verb': 'put',
+  //     'path': '/:id'
+  //   }
+  // });
+  //
+  // Flow.remoteMethod('_deleteById', {
+  //   'accepts': [
+  //     {
+  //       'arg': 'id',
+  //       'type': 'string',
+  //       'http': {
+  //         'source': 'path'
+  //       }
+  //     }
+  //   ],
+  //   'returns': {
+  //     'root': true,
+  //     'type': 'flow'
+  //   },
+  //   'http': {
+  //     'verb': 'delete',
+  //     'path': '/:id'
+  //   }
+  // });
 
   Flow.remoteMethod('get_Pricing', {
     'description': 'Get flow pricing metadata',
@@ -700,25 +627,37 @@ module.exports = (Flow) => {
 
   // Hooks
 
-  // Utility methods
-  function appendUser(model, req) {
+  Flow.observe('before save', (ctx, next) => {
 
-    const fkBelongToName = 'userId';
-
-    const userId = common.getUserId(req);
-    const modelUserId = model[fkBelongToName];
-
-    if (!modelUserId || modelUserId === userId) {
-      model[fkBelongToName] = userId;
-    } else {
-      const err = new Error();
-      err.statusCode = 401;
-      err.message = 'Supplied userId reference does not match the current user';
-      err.code = 'AUTHORIZATION_REQUIRED';
-      return Promise.reject(err);
+    // Assign current user as userId if new instance
+    if (ctx.instance) {
+      const { accessToken } = ctx.options;
+      if (accessToken && accessToken.userId) {
+        ctx.instance.userId = accessToken.userId;
+      }
     }
-    return Promise.resolve(model);
-  }
+    next();
+  });
+
+  // Utility methods
+  // function appendUser(model, req) {
+  //
+  //   const fkBelongToName = 'userId';
+  //
+  //   const userId = common.getUserId(req);
+  //   const modelUserId = model[fkBelongToName];
+  //
+  //   if (!modelUserId || modelUserId === userId) {
+  //     model[fkBelongToName] = userId;
+  //   } else {
+  //     const err = new Error();
+  //     err.statusCode = 401;
+  //     err.message = 'Supplied userId reference does not match the current user';
+  //     err.code = 'AUTHORIZATION_REQUIRED';
+  //     return Promise.reject(err);
+  //   }
+  //   return Promise.resolve(model);
+  // }
 
   Flow.mapDataToModel = (data) => {
     if (!data) {

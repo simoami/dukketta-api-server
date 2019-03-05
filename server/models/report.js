@@ -2,7 +2,7 @@ const request = require('request');
 const Promise = require('bluebird');
 const Joi = require('joi');
 const common = require('../lib/common');
-// const app = require('../server');
+const app = require('../server');
 
 module.exports = (Report) => {
 
@@ -10,100 +10,188 @@ module.exports = (Report) => {
 
   // Method Implementation
 
-  Report.getBalanceSheet = (modelType, id, source) => {
+  function getFlowContainerById(id) {
+    const { Flow } = app.models;
+    return Promise.props({
+      flow: Flow.findById(id),
+      pricing: Flow.get_Pricing(id),
+      growth: Flow.get_Growth(id),
+      seasonality: Flow.get_Seasonality(id)
+    })
+      .then((result) => {
+        return {
+          flow: {
+            ...result.flow.toJSON(),
+            pricing: result.pricing,
+            forecast: result.growth,
+            seasonality: result.seasonality.seasonality
+          }
+        };
+      });
+  }
+
+  function getFlowContainersByProjectId(projectId) {
+    const { Flow, Project } = app.models;
+
+    return Promise.props({
+      flows: Flow.find({ projectId }),
+      project: Project.findById(projectId)
+    }).then((result) => {
+        return Promise.map(result.flows, (flow) => {
+          return Promise.props({
+            flow,
+            pricing: Flow.get_Pricing(flow.id),
+            growth: Flow.get_Growth(flow.id),
+            seasonality: Flow.get_Seasonality(flow.id)
+          })
+            .then((parts) => {
+              return {
+                ...parts.flow.toJSON(),
+                pricing: parts.pricing,
+                forecast: parts.growth,
+                seasonality: parts.seasonality.seasonality
+              };
+            });
+        })
+          .then((flows) => {
+            return {
+              project: result.project.toJSON(),
+              flows
+            };
+          });
+      });
+  }
+
+  Report.getBalanceSheet = (modelType, id, period, minYears) => {
+
+    const reportingService = app.get('reportingService');
 
     const { error: error1 } = Joi.validate(id, Joi.string().required());
     if (error1) {
       error1.status = 400;
       return Promise.reject(error1);
     }
-    const { error: error2 } = Joi.validate(modelType, Joi.string().valid(['flow', 'assembly', 'entity', 'project']).required());
+    const { error: error2 } = Joi.validate(modelType, Joi.string().valid(['flow', 'project']).required());
     if (error2) {
       error2.status = 400;
       return Promise.reject(error2);
     }
 
-    const url = !source || source === 'yearly' ?
-      `https://testapi.dukketta.com/api/v1/flows/${id}/annual-bs-cat` :
-      `https://testapi.dukketta.com/api/v1/flows/${id}/monthly-bs-cat/${source}`;
+    const url = `${reportingService.url}/reporting/balanceSheet/${modelType}?period=${period}`;
 
-    const options = {
-      json: true,
-      headers: {
-        'content-type': 'application/json'
-      }
-    };
-    return request.getAsync(url, options)
-      .then((res) => {
-        if (res.statusCode >= 300) {
-          return common.errorResponse(res.statusCode);
+    let fn;
+    if (modelType === 'project') {
+
+      fn = getFlowContainersByProjectId(id);
+    } else {
+
+      fn = getFlowContainerById(id);
+    }
+    return fn.then((data) => {
+
+      const json = Object.assign({ minYears: minYears || 0 }, data);
+      const options = {
+        json,
+        headers: {
+          'content-type': 'application/json'
         }
-        return res.body; // Report.mapDataToModel(res.body);
-      });
+      };
+      return request.postAsync(url, options)
+        .then((res) => {
+          if (res.statusCode >= 300) {
+            return common.errorResponse(res.statusCode);
+          }
+          return res.body; // Report.mapDataToModel(res.body);
+        });
+    });
   };
 
-  Report.getCashFlow = (modelType, id, source) => {
+  Report.getCashFlow = (modelType, id, period, minYears) => {
+
+    const reportingService = app.get('reportingService');
 
     const { error: error1 } = Joi.validate(id, Joi.string().required());
     if (error1) {
       error1.status = 400;
       return Promise.reject(error1);
     }
-    const { error: error2 } = Joi.validate(modelType, Joi.string().valid(['flow', 'assembly', 'entity', 'project']).required());
+    const { error: error2 } = Joi.validate(modelType, Joi.string().valid(['flow', 'project']).required());
     if (error2) {
       error2.status = 400;
       return Promise.reject(error2);
     }
 
-    const url = !source || source === 'yearly' ?
-      `https://testapi.dukketta.com/api/v1/flows/${id}/annual-cf-cat` :
-      `https://testapi.dukketta.com/api/v1/flows/${id}/monthly-cf-cat/${source}`;
+    const url = `${reportingService.url}/reporting/cashFlow/${modelType}?period=${period}`;
 
-    const options = {
-      json: true,
-      headers: {
-        'content-type': 'application/json'
-      }
-    };
-    return request.getAsync(url, options)
-      .then((res) => {
-        if (res.statusCode >= 300) {
-          return common.errorResponse(res.statusCode);
+    let fn;
+    if (modelType === 'project') {
+
+      fn = getFlowContainersByProjectId(id);
+    } else {
+
+      fn = getFlowContainerById(id);
+    }
+    return fn.then((data) => {
+
+      const json = Object.assign({ minYears: minYears || 0 }, data);
+      const options = {
+        json,
+        headers: {
+          'content-type': 'application/json'
         }
-        return res.body; // Report.mapDataToModel(res.body);
-      });
+      };
+      return request.postAsync(url, options)
+        .then((res) => {
+          if (res.statusCode >= 300) {
+            return common.errorResponse(res.statusCode);
+          }
+          return res.body; // Report.mapDataToModel(res.body);
+        });
+    });
   };
 
-  Report.getProfitLoss = (modelType, id, source) => {
+  Report.getProfitLoss = (modelType, id, period, minYears) => {
+
+    const reportingService = app.get('reportingService');
 
     const { error: error1 } = Joi.validate(id, Joi.string().required());
     if (error1) {
       error1.status = 400;
       return Promise.reject(error1);
     }
-    const { error: error2 } = Joi.validate(modelType, Joi.string().valid(['flow', 'assembly', 'entity', 'project']).required());
+    const { error: error2 } = Joi.validate(modelType, Joi.string().valid(['flow', 'project']).required());
     if (error2) {
       error2.status = 400;
       return Promise.reject(error2);
     }
 
-    const url = !source || source === 'yearly' ?
-      `https://testapi.dukketta.com/api/v1/flows/${id}/annual-pl-cat` :
-      `https://testapi.dukketta.com/api/v1/flows/${id}/monthly-pl-cat/${source}`;
+    const url = `${reportingService.url}/reporting/profitLoss/${modelType}?period=${period}`;
 
-    const options = {
-      json: true,
-      headers: {
-        'content-type': 'application/json'
-      }
-    };
-    return request.getAsync(url, options)
-      .then((res) => {
-        if (res.statusCode >= 300) {
-          return common.errorResponse(res.statusCode);
+    let fn;
+    if (modelType === 'project') {
+
+      fn = getFlowContainersByProjectId(id);
+    } else {
+
+      fn = getFlowContainerById(id);
+    }
+    return fn.then((data) => {
+
+      const json = Object.assign({ minYears: minYears || 0 }, data);
+      const options = {
+        json,
+        headers: {
+          'content-type': 'application/json'
         }
-        return res.body; // Report.mapDataToModel(res.body);
-      });
+      };
+      return request.postAsync(url, options)
+        .then((res) => {
+          if (res.statusCode >= 300) {
+            return common.errorResponse(res.statusCode);
+          }
+          return res.body; // Report.mapDataToModel(res.body);
+        });
+    });
   };
 
   // Rest Remoting Definitions
@@ -127,6 +215,13 @@ module.exports = (Report) => {
       {
         'arg': 'period',
         'type': 'string',
+        'http': {
+          'source': 'query'
+        }
+      },
+      {
+        'arg': 'minYears',
+        'type': 'number',
         'http': {
           'source': 'query'
         }
@@ -164,6 +259,13 @@ module.exports = (Report) => {
         'http': {
           'source': 'query'
         }
+      },
+      {
+        'arg': 'minYears',
+        'type': 'number',
+        'http': {
+          'source': 'query'
+        }
       }
     ],
     'returns': {
@@ -195,6 +297,13 @@ module.exports = (Report) => {
       {
         'arg': 'period',
         'type': 'string',
+        'http': {
+          'source': 'query'
+        }
+      },
+      {
+        'arg': 'minYears',
+        'type': 'number',
         'http': {
           'source': 'query'
         }

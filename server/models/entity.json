@@ -27,7 +27,13 @@
         "prototype.__destroyById__assemblies"
       ]
     },
-    "Timestamp": true
+    "Timestamp": true,
+    "CascadeDelete": {
+      "relations": [
+        "assemblies"
+      ],
+      "deepDelete": true
+    }
   },
   "scope": {
     "include": [
@@ -63,7 +69,8 @@
     },
     "project": {
       "type": "belongsTo",
-      "model": "project"
+      "model": "project",
+      "foreignKey": "projectId"
     },
     "user": {
       "type": "belongsTo",
@@ -89,8 +96,7 @@
       "principalId": "$authenticated",
       "permission": "ALLOW",
       "property": [
-        "create",
-        "create_Assemblies"
+        "create"
       ]
     },
     {

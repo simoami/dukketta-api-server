@@ -9,7 +9,9 @@ module.exports = (Assembly) => {
   Promise.promisifyAll(request);
 
   Assembly.validatesLengthOf('name', { min: 1, max: 80 });
-  Assembly.validatesLengthOf('description', { min: 1, max: 255 });
+  Assembly.validatesLengthOf('description', {
+    min: 1, max: 255, allowBlank: true, allowNull: true
+  });
   Assembly.validatesPresenceOf('entityId');
   Assembly.validatesPresenceOf('projectId');
 
@@ -193,12 +195,10 @@ module.exports = (Assembly) => {
 
   Assembly.rearrangeById = (id, data, req) => {
 
-    const { Entity } = app.models;
-
     // TODO ensure user owns object
     return Assembly
-      ._findById(id)
-      .then(assembly => Entity.find_Assemblies(assembly.entityId))
+      .findById(id)
+      .then(assembly => Assembly.find({ entityId: assembly.entityId }))
       .then((assemblies) => {
 
         const items = assemblies.slice(0);
@@ -395,33 +395,46 @@ module.exports = (Assembly) => {
   });
   // Hooks
 
-/*
   Assembly.observe('before save', (ctx, next) => {
-    const fkBelongToName = 'userId';
-    const hasOwnerRelation = !!ctx.Model.definition.properties[fkBelongToName];
-    if (!hasOwnerRelation) {
-      return next();
-    }
-    const currentUserId = ctx.options.accessToken.userId;
-    // Enforce current userId to prevent unauthorized changes
-    const suppliedUserId = ctx.data ? ctx.data[fkBelongToName] : ctx.instance[fkBelongToName];
-    if (!suppliedUserId) {
-      // user id not supplied. force assign current user
-      if (ctx.data) {
-        ctx.data[fkBelongToName] = currentUserId;
-      } else {
-        ctx.instance[fkBelongToName] = currentUserId;
+
+    // Assign current user as userId if new instance
+    if (ctx.instance) {
+      const { accessToken } = ctx.options;
+      if (accessToken && accessToken.userId) {
+        ctx.instance.userId = accessToken.userId;
       }
-    } else if (suppliedUserId !== currentUserId) {
-      const err = new Error();
-      err.statusCode = 401;
-      err.message = 'Supplied userId reference does not match the current user';
-      err.code = 'AUTHORIZATION_REQUIRED';
-      return next(err);
     }
-    return next();
+    next();
   });
-*/
+
+
+  /*
+    Assembly.observe('before save', (ctx, next) => {
+      const fkBelongToName = 'userId';
+      const hasOwnerRelation = !!ctx.Model.definition.properties[fkBelongToName];
+      if (!hasOwnerRelation) {
+        return next();
+      }
+      const currentUserId = ctx.options.accessToken.userId;
+      // Enforce current userId to prevent unauthorized changes
+      const suppliedUserId = ctx.data ? ctx.data[fkBelongToName] : ctx.instance[fkBelongToName];
+      if (!suppliedUserId) {
+        // user id not supplied. force assign current user
+        if (ctx.data) {
+          ctx.data[fkBelongToName] = currentUserId;
+        } else {
+          ctx.instance[fkBelongToName] = currentUserId;
+        }
+      } else if (suppliedUserId !== currentUserId) {
+        const err = new Error();
+        err.statusCode = 401;
+        err.message = 'Supplied userId reference does not match the current user';
+        err.code = 'AUTHORIZATION_REQUIRED';
+        return next(err);
+      }
+      return next();
+    });
+  */
 
   function appendUser(model, req) {
 
@@ -440,41 +453,5 @@ module.exports = (Assembly) => {
     }
     return Promise.resolve(model);
   }
-
-  // Utility methods
-
-  Assembly.mapDataToModel = (data) => {
-    if (!data) {
-      return data;
-    }
-    const model = {};
-    model.id = data.id;
-    model.name = data.name;
-    model.description = data.description;
-    model.projectId = data.project_id;
-    model.entityId = data.entity_id;
-    model.userId = data.user_id;
-    model.createdAt = data.created_at;
-    model.updatedAt = data.updated_at;
-    model.sortOrder = data.sortOrder || 0;
-    return new Assembly(model);
-  };
-
-  Assembly.mapModelToData = (model) => {
-    if (!model) {
-      return model;
-    }
-    const data = {};
-    data.id = model.id;
-    data.name = model.name;
-    data.description = model.description;
-    data.project_id = model.projectId;
-    data.entity_id = model.entityId;
-    data.user_id = model.userId;
-    data.created_at = model.createdAt;
-    data.updated_at = model.updatedAt;
-    data.sortOrder = model.sortOrder || 0;
-    return data;
-  };
 
 };

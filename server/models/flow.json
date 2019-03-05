@@ -1,10 +1,31 @@
 {
   "name": "flow",
   "plural": "flows",
-  "base": "Model",
+  "base": "PersistedModel",
   "idInjection": true,
   "options": {
     "validateUpsert": true
+  },
+  "replaceOnPUT": false,
+  "mixins": {
+    "DisableAllMethods": {
+      "expose": [
+        "create",
+        "findById",
+        "replace",
+        "patchAttributes",
+        "deleteById",
+        "get_Pricing",
+        "update_Pricing",
+        "get_Growth",
+        "update_Growth",
+        "get_Seasonality",
+        "update_Seasonality",
+        "rearrangeById",
+        "duplicateById"
+      ]
+    },
+    "Timestamp": true
   },
   "properties": {
     "id": {
@@ -54,10 +75,35 @@
   },
   "validations": [],
   "relations": {
+    "pricing": {
+      "type": "hasOne",
+      "model": "FlowPricing",
+      "foreignKey": "flowId"
+    },
+    "growth": {
+      "type": "hasOne",
+      "model": "FlowGrowth",
+      "foreignKey": "flowId"
+    },
+    "seasonality": {
+      "type": "hasOne",
+      "model": "FlowSeasonality",
+      "foreignKey": "flowId"
+    },
     "assembly": {
       "type": "belongsTo",
       "model": "assembly",
       "foreignKey": "assemblyId"
+    },
+    "entity": {
+      "type": "belongsTo",
+      "model": "entity",
+      "foreignKey": "entityId"
+    },
+    "project": {
+      "type": "belongsTo",
+      "model": "project",
+      "foreignKey": "projectId"
     },
     "user": {
       "type": "belongsTo",
@@ -76,11 +122,17 @@
       "principalType": "ROLE",
       "principalId": "$authenticated",
       "permission": "ALLOW",
+      "property": "*"
+    },
+    {
+      "principalType": "ROLE",
+      "principalId": "$authenticated",
+      "permission": "ALLOW",
       "property": [
-        "_create",
-        "_findById",
-        "_updateById",
-        "_deleteById",
+        "create",
+        "findById",
+        "updateById",
+        "deleteById",
         "get_Pricing",
         "update_Pricing",
         "get_Growth",

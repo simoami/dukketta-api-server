@@ -5,7 +5,7 @@ module.exports = (FlowPricing) => {
     if (!data) {
       return data;
     }
-    const model = {};
+    const model = { flowId: data.flowId };
     model.cash = data.cash || [];
 
     model.recognition = data.recognition || [];

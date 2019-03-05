@@ -8,6 +8,12 @@ module.exports = (Entity) => {
 
   Promise.promisifyAll(request);
 
+  Entity.validatesLengthOf('name', { min: 1, max: 80 });
+  Entity.validatesLengthOf('description', {
+    min: 1, max: 255, allowBlank: true, allowNull: true
+  });
+  Entity.validatesPresenceOf('projectId');
+
   // Assembly Operations
 
   Entity.find_Assemblies = (entityId) => {
@@ -202,9 +208,10 @@ module.exports = (Entity) => {
     }
     const { Assembly } = app.models;
     Assembly
-      ._create({
+      .create({
         name: 'Default',
         description: '',
+        userId: inst.userId,
         entityId: inst.id,
         projectId: inst.projectId
       }, ctx.req)
@@ -215,9 +222,8 @@ module.exports = (Entity) => {
 
   function appendFlows(assembly) {
 
-    const { Assembly } = app.models;
-    return Assembly
-      .find_Flows(assembly.id)
+    const { Flow } = app.models;
+    return Flow.find({ assemblyId: assembly.id })
       .then((flows) => {
         assembly.flows = flows;
         return assembly;

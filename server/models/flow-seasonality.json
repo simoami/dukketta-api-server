@@ -1,6 +1,18 @@
 {
   "name": "flow-seasonality",
-  "base": "Model",
+  "base": "PersistedModel",
+  "replaceOnPUT": false,
+  "mixins": {
+    "DisableAllMethods": {
+      "expose": [
+        "create",
+        "findById",
+        "replace",
+        "patchAttributes",
+        "deleteById"
+      ]
+    }
+  },
   "hidden": [
     "id"
   ],
@@ -15,6 +27,27 @@
   },
   "validations": [],
   "relations": {},
-  "acls": [],
+  "acls": [
+    {
+      "principalType": "ROLE",
+      "principalId": "$everyone",
+      "permission": "DENY",
+      "property": "*"
+    },
+    {
+      "principalType": "ROLE",
+      "principalId": "$everyone",
+      "permission": "ALLOW",
+      "property": "*"
+    },
+    {
+      "principalType": "ROLE",
+      "principalId": "$authenticated",
+      "permission": "ALLOW",
+      "property": [
+        "create"
+      ]
+    }
+  ],
   "methods": {}
 }
