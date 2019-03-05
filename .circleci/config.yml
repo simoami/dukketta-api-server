@@ -53,6 +53,7 @@ jobs:
           command: |
             apt-get install -qq -y gettext
             echo $GCLOUD_SERVICE_KEY | base64 --decode -i > ${HOME}/gcloud-service-key.json
+            cat ${HOME}/gcloud-service-key.json
             gcloud auth activate-service-account --key-file=${HOME}/gcloud-service-key.json
 
             gcloud config set project $GOOGLE_PROJECT_ID
