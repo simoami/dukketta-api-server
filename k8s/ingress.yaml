@@ -9,7 +9,7 @@ spec:
     - host: api.dev.dukketta.com
       http:
         paths:
-          - path: /
+          - path: /*
             backend:
               serviceName: apiserver
               servicePort: 80

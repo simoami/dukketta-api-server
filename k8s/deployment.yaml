@@ -28,6 +28,9 @@ spec:
       containers:
       - name: apiserver
         image: __DOCKER_IMAGE__
+        envFrom:
+          - configMapRef:
+              name: service-config
         env:
         - name: NODE_ENV
           value: production
