@@ -20,3 +20,42 @@ Then add the ingress:
 ```
 kubectl apply -f ingress.yaml
 ```
+
+Generate a Google Cloud managed SSL of type (DV only - Domain Validation)
+ref: https://blog.collaborizm.com/how-to-use-google-managed-ssl-certificates-on-gke-7a56fc514ef8
+
+```
+gcloud beta compute ssl-certificates create dukketta-com --domains api.dev.dukketta.com
+```
+
+List existing url-maps
+```
+gcloud compute url-maps list
+```
+
+Get value under NAME column, use in command below as --url-map value
+```
+gcloud compute target-https-proxies create https-target --url-map=k8s-um-default-dukketta-ingress--ceec01d050f304eb --ssl-certificates=dukketta-com
+```
+
+Create a global static address
+```
+gcloud compute addresses create static-https-ip --global --ip-version IPV4
+```
+
+Set up a forwarding rule
+```
+gcloud compute forwarding-rules create https-global-forwarding-rule --global --ip-protocol=TCP --ports=443 --target-https-proxy=https-target --address 34.95.86.133
+```
+
+Add annotation to service:
+```
+apiVersion: v1
+kind: Service
+metadata:
+  name: apiserver
+  # Add this annotation
+  annotations:
+    ingress.kubernetes.io/target-proxy: https-target
+
+```

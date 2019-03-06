@@ -3,9 +3,7 @@ kind: Ingress
 metadata:
   name: dukketta-ingress
   annotations:
-    kubernetes.io/ingress.global-static-ip-name: "dukketta-app-static-ip"
-#  annotations:
-#   kubernetes.io/ingress.class: "nginx"
+    kubernetes.io/ingress.allow-http: "false"
 spec:
   rules:
     - host: api.dev.dukketta.com

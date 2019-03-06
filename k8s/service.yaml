@@ -4,6 +4,8 @@ metadata:
   name: apiserver
   labels:
     app: apiserver
+  annotations:
+    ingress.kubernetes.io/target-proxy: https-target
 spec:
   type: NodePort
   sessionAffinity: None
