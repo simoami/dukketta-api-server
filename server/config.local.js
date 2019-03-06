@@ -10,6 +10,6 @@ module.exports = {
     key: process.env.SENDGRID_API_KEY || 'no key provided'
   },
   reportingService: {
-    url: process.env.REPORTING_SERVICE_URL || 'http://localhost:8080'
+    url: process.env.REPORTING_SERVICE_URL || 'http://reporting-service:8080'
   }
 };
