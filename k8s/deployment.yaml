@@ -1,9 +1,9 @@
 apiVersion: extensions/v1beta1
 kind: Deployment
 metadata:
-  name: apiserver
+  name: __APPNAME__
   labels:
-    app: apiserver
+    app: __APPNAME__
 spec:
   replicas: __REPLICA__
   revisionHistoryLimit: 1
@@ -12,7 +12,7 @@ spec:
   template:
     metadata:
       labels:
-        app: apiserver
+        app: __APPNAME__
         env: production
         tier: backend
 #      annotations:
@@ -26,7 +26,7 @@ spec:
 #        ]'
     spec:
       containers:
-      - name: apiserver
+      - name: __APPNAME__
         image: __DOCKER_IMAGE__
         envFrom:
           - configMapRef:
@@ -52,3 +52,22 @@ spec:
           limits:
             cpu: 100m
             memory: 250Mi
+---
+kind: Service
+apiVersion: v1
+metadata:
+  name: __APPNAME__
+  labels:
+    app: __APPNAME__
+  annotations:
+    ingress.kubernetes.io/target-proxy: https-target
+spec:
+  type: NodePort
+  sessionAffinity: None
+  selector:
+    app: __APPNAME__
+    tier: backend
+  ports:
+    - name: http
+      port: 80
+      targetPort: 3000
