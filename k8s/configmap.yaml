@@ -4,10 +4,10 @@ metadata:
   name: service-config
   namespace: default
 data:
-  MONGODB_HOST: mdb.dukketta.com
+  MONGODB_HOST: mongo.mongo
   MONGODB_USER: dukketta-user
   MONGODB_PASSWORD: ***REMOVED***
-  PUBLIC_SERVER_URL: http://api.dev.dukketta.com
-  PUBLIC_URL: http://app.dev.dukketta.com
+  PUBLIC_SERVER_URL: https://api.dev.dukketta.com
+  PUBLIC_URL: https://app.dev.dukketta.com
   SENDGRID_API_KEY: ***REMOVED***
 

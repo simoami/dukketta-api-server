@@ -167,7 +167,7 @@ module.exports = (Flow) => {
       invoice: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     };
 
-    return FlowPricing.findOrCreate({ flowId: id }, defaultPricing)
+    return FlowPricing.findOrCreate({ where: { flowId: id } }, defaultPricing)
       .then(data => FlowPricing.mapModelToData(data[0]));
   };
 
@@ -190,7 +190,7 @@ module.exports = (Flow) => {
       quantity: []
     };
 
-    return FlowGrowth.findOrCreate({ flowId: id }, defaultGrowth)
+    return FlowGrowth.findOrCreate({ where: { flowId: id } }, defaultGrowth)
       .then(data => FlowGrowth.mapModelToData(data[0]))
       .then((growth) => {
         // Update first element in price array to the total of pricing cash row
@@ -220,7 +220,7 @@ module.exports = (Flow) => {
       flowId: id,
       seasonality: [8.333333, 8.333333, 8.333333, 8.333333, 8.333333, 8.333333, 8.333333, 8.333333, 8.333333, 8.333333, 8.333333, 8.333333]
     };
-    return FlowSeasonality.findOrCreate({ flowId: id }, defaultSeasonality)
+    return FlowSeasonality.findOrCreate({ where: { flowId: id } }, defaultSeasonality)
       .then(data => FlowSeasonality.mapModelToData(data[0]));
   };
 
