@@ -265,7 +265,7 @@ module.exports = (Flow) => {
             assemblyId: toAssemblyId,
             sortOrder: idx
           };
-          arr.push(Flow.updateById(obj.id, newData, req));
+          arr.push(Flow.updateAll({ id: obj.id }, newData, req));
           return arr;
         }, []);
         return Promise.all(promises);
