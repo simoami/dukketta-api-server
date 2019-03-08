@@ -223,7 +223,7 @@ module.exports = (Entity) => {
   function appendFlows(assembly) {
 
     const { Flow } = app.models;
-    return Flow.find({ assemblyId: assembly.id })
+    return Flow.find({ where: { assemblyId: assembly.id } })
       .then((flows) => {
         assembly.flows = flows;
         return assembly;

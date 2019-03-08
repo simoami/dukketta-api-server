@@ -250,7 +250,7 @@ module.exports = (Flow) => {
         // TODO check if target assembly id belongs to user
         return flow;
       })
-      .then(() => Flow.find({ assemblyId: toAssemblyId }))
+      .then(() => Flow.find({ where: { assemblyId: toAssemblyId } }))
       .then((flows) => {
 
         const items = flows.map(f => f.toJSON());

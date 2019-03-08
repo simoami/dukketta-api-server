@@ -34,7 +34,7 @@ module.exports = (Report) => {
     const { Flow, Project } = app.models;
 
     return Promise.props({
-      flows: Flow.find({ projectId }),
+      flows: Flow.find({ where: { projectId } }),
       project: Project.findById(projectId)
     }).then((result) => {
         return Promise.map(result.flows, (flow) => {

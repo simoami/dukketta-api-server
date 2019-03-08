@@ -198,7 +198,7 @@ module.exports = (Assembly) => {
     // TODO ensure user owns object
     return Assembly
       .findById(id)
-      .then(assembly => Assembly.find({ entityId: assembly.entityId }))
+      .then(assembly => Assembly.find({ where: { entityId: assembly.entityId } }))
       .then((assemblies) => {
 
         const items = assemblies.slice(0);
