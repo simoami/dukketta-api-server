@@ -1,7 +1,7 @@
 FROM node:10-alpine
 
 # Global NPM dependencies
-RUN npm install pm2 -g
+RUN apk --no-cache add curl && npm install pm2 -g
 
 # Prepare workspace
 RUN mkdir -p /usr/src/app
@@ -40,5 +40,4 @@ EXPOSE 80 443 43554
 EXPOSE 3000
 
 #CMD ["node", "server/server.js"]
-#CMD ["pm2-runtime", "start", "pm2.json"]
-CMD pm2 start --no-daemon pm2.json
+CMD ["pm2-runtime", "start", "ecosystem.config.js"]
