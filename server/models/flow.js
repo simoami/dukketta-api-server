@@ -181,8 +181,7 @@ module.exports = (Flow) => {
         // Update first element in price array to the total of pricing cash row
         return Flow.get_Pricing(id)
           .then((pricing) => {
-            const total = pricing.cash.reduce((a, b) => a + b, 0);
-            growth.price[0] = total;
+            growth.price[0] = pricing.cash.reduce((a, b) => a + b, 0);
             return growth;
           });
       });
@@ -649,7 +648,6 @@ module.exports = (Flow) => {
     ])
       .then(() => next());
   });
-
 
   // Utility methods
   // function appendUser(model, req) {
