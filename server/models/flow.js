@@ -159,39 +159,24 @@ module.exports = (Flow) => {
   Flow.get_Pricing = (id) => {
 
     const { FlowPricing } = app.models;
-
-    const defaultPricing = {
-      flowId: id,
-      cash: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-      recognition: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-      invoice: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-    };
-
-    return FlowPricing.findOrCreate({ where: { flowId: id } }, defaultPricing)
-      .then(data => FlowPricing.mapModelToData(data[0]));
+    return FlowPricing.findOne({ where: { flowId: id } })
+      .then(data => FlowPricing.mapModelToData(data));
   };
 
   Flow.update_Pricing = (id, body) => {
 
     const { FlowPricing } = app.models;
-
     const instance = FlowPricing.mapDataToModel({ ...body, flowId: id });
-    return FlowPricing.upsertWithWhere({ flowId: id }, instance.toJSON())
+    return FlowPricing.findOne({ where: { flowId: id } })
+      .then(model => model.updateAttributes(instance.toJSON()))
       .then(data => FlowPricing.mapModelToData(data));
   };
 
   Flow.get_Growth = (id) => {
 
     const { FlowGrowth } = app.models;
-
-    const defaultGrowth = {
-      flowId: id,
-      price: [],
-      quantity: []
-    };
-
-    return FlowGrowth.findOrCreate({ where: { flowId: id } }, defaultGrowth)
-      .then(data => FlowGrowth.mapModelToData(data[0]))
+    return FlowGrowth.findOne({ where: { flowId: id } })
+      .then(data => FlowGrowth.mapModelToData(data))
       .then((growth) => {
         // Update first element in price array to the total of pricing cash row
         return Flow.get_Pricing(id)
@@ -206,37 +191,31 @@ module.exports = (Flow) => {
   Flow.update_Growth = (id, body) => {
 
     const { FlowGrowth } = app.models;
-
     const instance = FlowGrowth.mapDataToModel({ ...body, flowId: id });
-    return FlowGrowth.upsertWithWhere({ flowId: id }, instance.toJSON())
+    return FlowGrowth.findOne({ where: { flowId: id } })
+      .then(model => model.updateAttributes(instance.toJSON()))
       .then(data => FlowGrowth.mapModelToData(data));
   };
 
   Flow.get_Seasonality = (id) => {
 
     const { FlowSeasonality } = app.models;
-
-    const defaultSeasonality = {
-      flowId: id,
-      seasonality: [8.333333, 8.333333, 8.333333, 8.333333, 8.333333, 8.333333, 8.333333, 8.333333, 8.333333, 8.333333, 8.333333, 8.333333]
-    };
-    return FlowSeasonality.findOrCreate({ where: { flowId: id } }, defaultSeasonality)
-      .then(data => FlowSeasonality.mapModelToData(data[0]));
+    return FlowSeasonality.findOne({ where: { flowId: id } })
+      .then(data => FlowSeasonality.mapModelToData(data));
   };
 
   Flow.update_Seasonality = (id, body) => {
 
     const { FlowSeasonality } = app.models;
-
     const instance = FlowSeasonality.mapDataToModel({ ...body, flowId: id });
-    return FlowSeasonality.upsertWithWhere({ flowId: id }, instance.toJSON())
+    return FlowSeasonality.findOne({ where: { flowId: id } })
+      .then(model => model.updateAttributes(instance.toJSON()))
       .then(data => FlowSeasonality.mapModelToData(data));
   };
 
   Flow.rearrangeById = (id, data, req) => {
 
     const { fromIndex, toIndex, toAssemblyId } = data;
-
     // TODO ensure user owns object
     let flow = null;
     return Flow
@@ -638,6 +617,39 @@ module.exports = (Flow) => {
     }
     next();
   });
+
+  Flow.afterRemote('create', (ctx, inst, next) => {
+
+    const flowId = inst.id;
+
+    const { FlowPricing, FlowGrowth, FlowSeasonality } = app.models;
+
+    const defaultPricing = {
+      flowId,
+      cash: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      recognition: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      invoice: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    };
+
+    const defaultGrowth = {
+      flowId,
+      price: [],
+      quantity: []
+    };
+
+    const defaultSeasonality = {
+      flowId,
+      seasonality: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0].fill(100 / 12)
+    };
+
+    Promise.all([
+      FlowPricing.create(defaultPricing),
+      FlowGrowth.create(defaultGrowth),
+      FlowSeasonality.create(defaultSeasonality)
+    ])
+      .then(() => next());
+  });
+
 
   // Utility methods
   // function appendUser(model, req) {
