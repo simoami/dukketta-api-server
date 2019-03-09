@@ -1,7 +1,7 @@
 FROM node:10-alpine
 
 # Global NPM dependencies
-# RUN npm install pm2 -g
+RUN npm install pm2 -g
 
 # Prepare workspace
 RUN mkdir -p /usr/src/app
@@ -35,6 +35,9 @@ COPY . /usr/src/app
 RUN chown -R node:node /usr/src/app/
 USER node
 
+# Expose ports needed to use Keymetrics.io
+EXPOSE 80 443 43554
 EXPOSE 3000
 
-CMD ["node", "server/server.js"]
+#CMD ["node", "server/server.js"]
+CMD ["pm2-runtime", "start", "pm2.json"]
