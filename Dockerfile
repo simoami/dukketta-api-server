@@ -40,4 +40,5 @@ EXPOSE 80 443 43554
 EXPOSE 3000
 
 #CMD ["node", "server/server.js"]
-CMD ["pm2-runtime", "start", "pm2.json"]
+#CMD ["pm2-runtime", "start", "pm2.json"]
+CMD pm2 start --no-daemon pm2.json
