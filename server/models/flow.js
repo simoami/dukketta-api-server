@@ -181,6 +181,8 @@ module.exports = (Flow) => {
         // Update first element in price array to the total of pricing cash row
         return Flow.get_Pricing(id)
           .then((pricing) => {
+            console.log(`Pricing for ${id} is ${pricing}`);
+            console.log(`Growth for ${id} is ${growth}`);
             growth.price[0] = pricing.cash.reduce((a, b) => a + b, 0);
             return growth;
           });
