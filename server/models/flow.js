@@ -202,7 +202,10 @@ module.exports = (Flow) => {
 
     const { FlowSeasonality } = app.models;
     return FlowSeasonality.findOne({ where: { flowId: id } })
-      .then(data => FlowSeasonality.mapModelToData(data));
+      .then((data) => {
+        console.log(`Seasonality for ${id} is ${data}`);
+        return FlowSeasonality.mapModelToData(data);
+      });
   };
 
   Flow.update_Seasonality = (id, body) => {
