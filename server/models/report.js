@@ -13,7 +13,7 @@ module.exports = (Report) => {
   function getFlowContainerById(id) {
     const { Flow } = app.models;
     return Flow.findById(id)
-      .then(flow => flow.toJSON());
+      .then(flow => ({ flow: flow.toJSON() }));
   }
 
   function getFlowContainersByProjectId(projectId) {
