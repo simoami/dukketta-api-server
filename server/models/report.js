@@ -12,22 +12,8 @@ module.exports = (Report) => {
 
   function getFlowContainerById(id) {
     const { Flow } = app.models;
-    return Promise.props({
-      flow: Flow.findById(id),
-      pricing: Flow.get_Pricing(id),
-      growth: Flow.get_Growth(id),
-      seasonality: Flow.get_Seasonality(id)
-    })
-      .then((result) => {
-        return {
-          flow: {
-            ...result.flow.toJSON(),
-            pricing: result.pricing,
-            forecast: result.growth,
-            seasonality: result.seasonality.seasonality
-          }
-        };
-      });
+    return Flow.findById(id)
+      .then(flow => flow.toJSON());
   }
 
   function getFlowContainersByProjectId(projectId) {
@@ -36,30 +22,10 @@ module.exports = (Report) => {
     return Promise.props({
       flows: Flow.find({ where: { projectId } }),
       project: Project.findById(projectId)
-    }).then((result) => {
-        return Promise.map(result.flows, (flow) => {
-          return Promise.props({
-            flow,
-            pricing: Flow.get_Pricing(flow.id),
-            growth: Flow.get_Growth(flow.id),
-            seasonality: Flow.get_Seasonality(flow.id)
-          })
-            .then((parts) => {
-              return {
-                ...parts.flow.toJSON(),
-                pricing: parts.pricing,
-                forecast: parts.growth,
-                seasonality: parts.seasonality.seasonality
-              };
-            });
-        })
-          .then((flows) => {
-            return {
-              project: result.project.toJSON(),
-              flows
-            };
-          });
-      });
+    }).then(result => ({
+      project: result.project.toJSON(),
+      flows: result.flows.map(flow => flow.toJSON())
+    }));
   }
 
   Report.getBalanceSheet = (modelType, id, period, minYears) => {
