@@ -158,63 +158,61 @@ module.exports = (Flow) => {
 
   Flow.get_Pricing = (id) => {
 
-    const { FlowPricing } = app.models;
-    return FlowPricing.findOne({ where: { flowId: id } })
-      .then(data => FlowPricing.mapModelToData(data));
+    console.log(`Fetching Pricing for ${id}`);
+    return Flow.findById(id)
+      .then(flow => Flow.mapModelToData(flow).pricing);
   };
 
   Flow.update_Pricing = (id, body) => {
 
     const { FlowPricing } = app.models;
-    const instance = FlowPricing.mapDataToModel({ ...body, flowId: id });
-    return FlowPricing.findOne({ where: { flowId: id } })
-      .then(model => model.updateAttributes(instance.toJSON()))
-      .then(data => FlowPricing.mapModelToData(data));
+    const instance = {
+      pricing: FlowPricing.mapDataToModel(body).toJSON()
+    };
+    return Flow.findById(id)
+      .then(model => model.updateAttributes(instance))
+      .then(data => Flow.mapModelToData(data).pricing);
   };
 
   Flow.get_Growth = (id) => {
 
-    const { FlowGrowth } = app.models;
-    return FlowGrowth.findOne({ where: { flowId: id } })
-      .then(data => FlowGrowth.mapModelToData(data))
-      .then((growth) => {
+    console.log(`Fetching Growth for ${id}`);
+    return Flow.findById(id)
+      .then((flow) => {
+        const data = Flow.mapModelToData(flow);
+        const { pricing, growth } = data;
         // Update first element in price array to the total of pricing cash row
-        return Flow.get_Pricing(id)
-          .then((pricing) => {
-            console.log(`Pricing for ${id} is ${pricing}`);
-            console.log(`Growth for ${id} is ${growth}`);
-            growth.price[0] = pricing.cash.reduce((a, b) => a + b, 0);
-            return growth;
-          });
+        growth.price[0] = pricing.cash.reduce((a, b) => a + b, 0);
+        return growth;
       });
   };
 
   Flow.update_Growth = (id, body) => {
 
     const { FlowGrowth } = app.models;
-    const instance = FlowGrowth.mapDataToModel({ ...body, flowId: id });
-    return FlowGrowth.findOne({ where: { flowId: id } })
-      .then(model => model.updateAttributes(instance.toJSON()))
-      .then(data => FlowGrowth.mapModelToData(data));
+    const instance = {
+      growth: FlowGrowth.mapDataToModel(body).toJSON()
+    };
+    return Flow.findById(id)
+      .then(model => model.updateAttributes(instance))
+      .then(data => FlowGrowth.mapModelToData(data.growth));
   };
 
   Flow.get_Seasonality = (id) => {
 
-    const { FlowSeasonality } = app.models;
-    return FlowSeasonality.findOne({ where: { flowId: id } })
-      .then((data) => {
-        console.log(`Seasonality for ${id} is ${data}`);
-        return FlowSeasonality.mapModelToData(data);
-      });
+    console.log(`Fetching Seasonality for ${id}`);
+    return Flow.findById(id)
+      .then(flow => Flow.mapModelToData(flow).seasonality);
   };
 
   Flow.update_Seasonality = (id, body) => {
 
-    const { FlowSeasonality } = app.models;
-    const instance = FlowSeasonality.mapDataToModel({ ...body, flowId: id });
-    return FlowSeasonality.findOne({ where: { flowId: id } })
-      .then(model => model.updateAttributes(instance.toJSON()))
-      .then(data => FlowSeasonality.mapModelToData(data));
+    const instance = {
+      seasonality: body || []
+    };
+    return Flow.findById(id)
+      .then(model => model.updateAttributes(instance))
+      .then(data => Flow.mapModelToData(data).seasonality);
   };
 
   Flow.rearrangeById = (id, data, req) => {
@@ -622,37 +620,37 @@ module.exports = (Flow) => {
     next();
   });
 
-  Flow.afterRemote('create', (ctx, inst, next) => {
-
-    const flowId = inst.id;
-
-    const { FlowPricing, FlowGrowth, FlowSeasonality } = app.models;
-
-    const defaultPricing = {
-      flowId,
-      cash: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-      recognition: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-      invoice: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-    };
-
-    const defaultGrowth = {
-      flowId,
-      price: [],
-      quantity: []
-    };
-
-    const defaultSeasonality = {
-      flowId,
-      seasonality: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0].fill(100 / 12)
-    };
-
-    Promise.all([
-      FlowPricing.create(defaultPricing),
-      FlowGrowth.create(defaultGrowth),
-      FlowSeasonality.create(defaultSeasonality)
-    ])
-      .then(() => next());
-  });
+  // Flow.afterRemote('create', (ctx, inst, next) => {
+  //
+  //   const flowId = inst.id;
+  //
+  //   const { FlowPricing, FlowGrowth, FlowSeasonality } = app.models;
+  //
+  //   const defaultPricing = {
+  //     flowId,
+  //     cash: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  //     recognition: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  //     invoice: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  //   };
+  //
+  //   const defaultGrowth = {
+  //     flowId,
+  //     price: [],
+  //     quantity: []
+  //   };
+  //
+  //   const defaultSeasonality = {
+  //     flowId,
+  //     seasonality: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0].fill(100 / 12)
+  //   };
+  //
+  //   Promise.all([
+  //     FlowPricing.create(defaultPricing),
+  //     FlowGrowth.create(defaultGrowth),
+  //     FlowSeasonality.create(defaultSeasonality)
+  //   ])
+  //     .then(() => next());
+  // });
 
   // Utility methods
   // function appendUser(model, req) {
@@ -678,6 +676,7 @@ module.exports = (Flow) => {
     if (!data) {
       return data;
     }
+    const { FlowPricing, FlowGrowth } = app.models;
     const model = {};
     model.id = data.id;
     model.name = data.name;
@@ -697,6 +696,10 @@ module.exports = (Flow) => {
     model.userId = data.user_id;
     model.sortOrder = data.sortOrder || 0;
     model.source = data.source || 'system';
+    model.pricing = FlowPricing.mapDataToModel(data.pricing);
+    model.growth = FlowGrowth.mapDataToModel(data.growth);
+    model.seasonality = data.seasonality || [];
+
     return new Flow(model);
   };
 
@@ -704,6 +707,8 @@ module.exports = (Flow) => {
     if (!model) {
       return model;
     }
+    const { FlowPricing, FlowGrowth } = app.models;
+
     const data = {};
     if (model.id) {
       data.id = model.id;
@@ -723,9 +728,11 @@ module.exports = (Flow) => {
     data.entity_id = model.entityId;
     data.project_id = model.projectId;
     data.user_id = model.userId;
-    data.years = '1';
     data.sortOrder = model.sortOrder || 0;
     data.source = model.source || 'system';
+    data.pricing = FlowPricing.mapModelToData(model.pricing);
+    data.growth = FlowGrowth.mapModelToData(model.growth);
+    data.seasonality = model.seasonality || [];
     return data;
   };
 };

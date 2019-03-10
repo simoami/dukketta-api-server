@@ -7,18 +7,12 @@ module.exports = (FlowPricing) => {
     }
     const model = { flowId: data.flowId };
     model.cash = data.cash || [];
-
     model.recognition = data.recognition || [];
-
-    if (typeof data.invoice !== 'undefined') {
-      model.invoice = data.invoice || [];
-    }
+    model.invoice = data.invoice || [];
     const timespan = getTimespan(model) * 12;
     model.cash = toFixedLength(model.cash, timespan);
     model.recognition = toFixedLength(model.recognition, timespan);
-    if (model.invoice) {
-      model.invoice = toFixedLength(model.invoice, timespan);
-    }
+    model.invoice = toFixedLength(model.invoice, timespan);
     return new FlowPricing(model);
   };
 
@@ -30,9 +24,7 @@ module.exports = (FlowPricing) => {
     const data = {};
     data.cash = toFixedLength(model.cash || [], timespan);
     data.recognition = toFixedLength(model.recognition || [], timespan);
-    // if (typeof model.invoice !== 'undefined') {
     data.invoice = toFixedLength(model.invoice || [], timespan);
-    // }
     return data;
   };
 

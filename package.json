@@ -27,6 +27,7 @@
     "loopback-component-explorer": "5.2.0",
     "loopback-connector-mongodb": "3.4.3",
     "loopback-ds-timestamp-mixin": "3.4.1",
+    "mongodb": "3.1.13",
     "node-status-codes": "2.0.1",
     "request": "2.85.0",
     "serve-favicon": "2.4.5",
