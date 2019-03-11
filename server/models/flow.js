@@ -202,7 +202,8 @@ module.exports = (Flow) => {
 
     console.log(`Fetching Seasonality for ${id}`);
     return Flow.findById(id)
-      .then(flow => Flow.mapModelToData(flow).seasonality);
+      .then(flow => Flow.mapModelToData(flow).seasonality)
+      .then(seasonality => ({ seasonality }));
   };
 
   Flow.update_Seasonality = (id, body) => {
@@ -212,7 +213,8 @@ module.exports = (Flow) => {
     };
     return Flow.findById(id)
       .then(model => model.updateAttributes(instance))
-      .then(data => Flow.mapModelToData(data).seasonality);
+      .then(data => Flow.mapModelToData(data).seasonality)
+      .then(seasonality => ({ seasonality }));
   };
 
   Flow.rearrangeById = (id, data, req) => {
