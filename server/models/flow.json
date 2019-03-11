@@ -105,6 +105,13 @@
       ]
     }
   },
+  "scope": {
+    "include": [
+      "project",
+      "entity"
+    ],
+    "order": "sortOrder ASC, createdAt ASC"
+  },
   "validations": [],
   "relations": {
     "assembly": {

@@ -25,12 +25,6 @@
       "deepDelete": true
     }
   },
-  "scope": {
-    "include": [
-      "flows"
-    ],
-    "order": "createdAt ASC"
-  },
   "properties": {
     "id": {
       "type": "string",
@@ -43,7 +37,17 @@
     },
     "description": {
       "type": "string"
+    },
+    "sortOrder": {
+      "type": "number",
+      "default": 0
     }
+  },
+  "scope": {
+    "include": [
+      "flows"
+    ],
+    "order": "sortOrder ASC, createdAt ASC"
   },
   "validations": [],
   "relations": {
