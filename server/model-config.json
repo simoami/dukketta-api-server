@@ -61,7 +61,7 @@
     "dataSource": "nosqlDS",
     "public": false
   },
-  "flow-growth": {
+  "flow-forecast": {
     "dataSource": "nosqlDS",
     "public": false
   },

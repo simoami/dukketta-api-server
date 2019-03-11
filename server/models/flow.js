@@ -174,28 +174,28 @@ module.exports = (Flow) => {
       .then(data => Flow.mapModelToData(data).pricing);
   };
 
-  Flow.get_Growth = (id) => {
+  Flow.get_Forecast = (id) => {
 
-    console.log(`Fetching Growth for ${id}`);
+    console.log(`Fetching Forecast for ${id}`);
     return Flow.findById(id)
       .then((flow) => {
         const data = Flow.mapModelToData(flow);
-        const { pricing, growth } = data;
+        const { pricing, forecast } = data;
         // Update first element in price array to the total of pricing cash row
-        growth.price[0] = pricing.cash.reduce((a, b) => a + b, 0);
-        return growth;
+        forecast.price[0] = pricing.cash.reduce((a, b) => a + b, 0);
+        return forecast;
       });
   };
 
-  Flow.update_Growth = (id, body) => {
+  Flow.update_Forecast = (id, body) => {
 
-    const { FlowGrowth } = app.models;
+    const { FlowForecast } = app.models;
     const instance = {
-      growth: FlowGrowth.mapDataToModel(body).toJSON()
+      forecast: FlowForecast.mapDataToModel(body).toJSON()
     };
     return Flow.findById(id)
       .then(model => model.updateAttributes(instance))
-      .then(data => FlowGrowth.mapModelToData(data.growth));
+      .then(data => FlowForecast.mapModelToData(data.forecast));
   };
 
   Flow.get_Seasonality = (id) => {
@@ -262,8 +262,6 @@ module.exports = (Flow) => {
       return Promise.reject(error);
     }
 
-    let newFlow = {};
-
     // TODO Add role owner to check object belongs to user
     return Flow
       .findById(id)
@@ -275,17 +273,7 @@ module.exports = (Flow) => {
         delete f.id;
         delete f.userId;
         return Flow.create(f, req);
-      })
-      .then((flow) => {
-        newFlow = flow;
-      })
-      .then(() => Flow.get_Pricing(id))
-      .then(pricing => Flow.update_Pricing(newFlow.id, pricing))
-      .then(() => Flow.get_Growth(id))
-      .then(growth => Flow.update_Growth(newFlow.id, growth))
-      .then(() => Flow.get_Seasonality(id))
-      .then(seasonality => Flow.update_Seasonality(newFlow.id, seasonality))
-      .then(() => newFlow);
+      });
   };
 
   // Rest Remoting Definitions
@@ -440,8 +428,8 @@ module.exports = (Flow) => {
     }
   });
 
-  Flow.remoteMethod('get_Growth', {
-    'description': 'Get flow growth',
+  Flow.remoteMethod('get_Forecast', {
+    'description': 'Get flow forecast',
     'accepts': [
       {
         'arg': 'id',
@@ -453,16 +441,16 @@ module.exports = (Flow) => {
     ],
     'returns': {
       'root': true,
-      'type': 'flow-growth'
+      'type': 'flow-forecast'
     },
     'http': {
       'verb': 'get',
-      'path': '/:id/growth'
+      'path': '/:id/forecast'
     }
   });
 
-  Flow.remoteMethod('update_Growth', {
-    'description': 'Update flow growth',
+  Flow.remoteMethod('update_Forecast', {
+    'description': 'Update flow forecast',
     'accepts': [
       {
         'arg': 'id',
@@ -473,7 +461,7 @@ module.exports = (Flow) => {
       },
       {
         'arg': 'data',
-        'type': 'flow-growth',
+        'type': 'flow-forecast',
         'http': {
           'source': 'body'
         }
@@ -481,11 +469,11 @@ module.exports = (Flow) => {
     ],
     'returns': {
       'root': true,
-      'type': 'flow-growth'
+      'type': 'flow-forecast'
     },
     'http': {
       'verb': 'put',
-      'path': '/:id/growth'
+      'path': '/:id/forecast'
     }
   });
 
@@ -624,7 +612,7 @@ module.exports = (Flow) => {
   //
   //   const flowId = inst.id;
   //
-  //   const { FlowPricing, FlowGrowth, FlowSeasonality } = app.models;
+  //   const { FlowPricing, FlowForecast, FlowSeasonality } = app.models;
   //
   //   const defaultPricing = {
   //     flowId,
@@ -633,7 +621,7 @@ module.exports = (Flow) => {
   //     invoice: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
   //   };
   //
-  //   const defaultGrowth = {
+  //   const defaultForecast = {
   //     flowId,
   //     price: [],
   //     quantity: []
@@ -646,7 +634,7 @@ module.exports = (Flow) => {
   //
   //   Promise.all([
   //     FlowPricing.create(defaultPricing),
-  //     FlowGrowth.create(defaultGrowth),
+  //     FlowForecast.create(defaultForecast),
   //     FlowSeasonality.create(defaultSeasonality)
   //   ])
   //     .then(() => next());
@@ -676,7 +664,7 @@ module.exports = (Flow) => {
     if (!data) {
       return data;
     }
-    const { FlowPricing, FlowGrowth } = app.models;
+    const { FlowPricing, FlowForecast } = app.models;
     const model = {};
     model.id = data.id;
     model.name = data.name;
@@ -697,7 +685,7 @@ module.exports = (Flow) => {
     model.sortOrder = data.sortOrder || 0;
     model.source = data.source || 'system';
     model.pricing = FlowPricing.mapDataToModel(data.pricing);
-    model.growth = FlowGrowth.mapDataToModel(data.growth);
+    model.forecast = FlowForecast.mapDataToModel(data.forecast);
     model.seasonality = data.seasonality || [];
 
     return new Flow(model);
@@ -707,7 +695,7 @@ module.exports = (Flow) => {
     if (!model) {
       return model;
     }
-    const { FlowPricing, FlowGrowth } = app.models;
+    const { FlowPricing, FlowForecast } = app.models;
 
     const data = {};
     if (model.id) {
@@ -731,7 +719,7 @@ module.exports = (Flow) => {
     data.sortOrder = model.sortOrder || 0;
     data.source = model.source || 'system';
     data.pricing = FlowPricing.mapModelToData(model.pricing);
-    data.growth = FlowGrowth.mapModelToData(model.growth);
+    data.forecast = FlowForecast.mapModelToData(model.forecast);
     data.seasonality = model.seasonality || [];
     return data;
   };

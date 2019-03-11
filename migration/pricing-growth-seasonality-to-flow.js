@@ -3,7 +3,8 @@ const Promise = require('bluebird');
 const assert = require('assert');
 
 // Connection URL
-const url = 'mongodb://localhost:27017';
+const host = process.env.MONGODB_HOST || 'localhost';
+const url = `mongodb://${host}:27017`;
 
 // Database Name
 const dbName = 'dukketta';
@@ -24,7 +25,7 @@ MongoClient.connect(url, (err, client) => {
         return Promise.props({
           flow: flow,
           pricing: getPricing(db, flow._id),
-          growth: getGrowth(db, flow._id),
+          forecast: getForecast(db, flow._id),
           seasonality: getSeasonality(db, flow._id)
         })
           .then(data => updateFlow(db, data));
@@ -44,11 +45,9 @@ const updateFlow = (db, data) => {
 
     if (data.pricing === null || data.pricing.length === 0) {
       console.warn(`[WARN] No Pricing found for flow ${flowId}`);
-      reject(new Error('Error occurred'));
-      return;
     }
     if (data.growth === null || data.growth.length === 0) {
-      console.warn(`[WARN] No Growth found for flow ${flowId}`);
+      console.warn(`[WARN] No Forecast found for flow ${flowId}`);
       reject(new Error('Error occurred'));
     }
     if (data.seasonality === null || data.pricing.length === 0) {
@@ -62,7 +61,7 @@ const updateFlow = (db, data) => {
       return;
     }
     if (Array.isArray(data.growth) && data.pricing.growth > 1) {
-      console.warn(`[WARN] ${data.growth.length} Growth records found for flow ${flowId}`);
+      console.warn(`[WARN] ${data.growth.length} Forecast records found for flow ${flowId}`);
       reject(new Error('Error occurred'));
       return;
     }
@@ -72,9 +71,9 @@ const updateFlow = (db, data) => {
       return;
     }
 
-    const pricing = data.pricing[0];
-    const growth = data.growth[0];
-    const { seasonality } = data.seasonality[0];
+    const pricing = data.pricing && data.pricing.length ? data.pricing[0] : [];
+    const growth = data.growth && data.growth.length ? data.growth[0] : [];
+    const seasonality = data.seasonality && data.seasonality.length ? data.seasonality[0].seasonality : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0].fill(100 / 12);
 
     const updateData = {};
     let skips = 0;
@@ -89,8 +88,8 @@ const updateFlow = (db, data) => {
       skips++;
     }
 
-    if (!flow.growth) {
-      updateData.growth = {
+    if (!flow.forecast) {
+      updateData.forecast = {
         price: growth.price,
         quantity: growth.quantity
       };
@@ -103,8 +102,9 @@ const updateFlow = (db, data) => {
     } else {
       skips++;
     }
+    updateData.forecast = flow.growth;
 
-    if (skips === 3) {
+    if (skips >= 4) {
       console.log(`[INFO] Skipping flow ${flowId}`);
       resolve(null);
       return;
@@ -112,7 +112,7 @@ const updateFlow = (db, data) => {
 
     console.log(`[INFO] Updating flow ${flowId}`);
 
-    collection.updateOne({ _id: { $eq: flowId } }, { $set: updateData }, (err, flows) => {
+    collection.updateOne({ _id: { $eq: flowId } }, { $set: updateData, $unset: { growth: 1 } }, (err, flows) => {
 
       if (err) {
         reject(err);
@@ -153,7 +153,7 @@ const getPricing = function(db, flowId) {
   });
 };
 
-const getGrowth = function(db, flowId) {
+const getForecast = function(db, flowId) {
 
   const collection = db.collection('flow-growth');
   return new Promise((resolve, reject) => {

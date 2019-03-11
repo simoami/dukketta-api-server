@@ -1,7 +1,7 @@
-module.exports = (FlowGrowth) => {
+module.exports = (FlowForecast) => {
 
 
-  FlowGrowth.mapDataToModel = (data) => {
+  FlowForecast.mapDataToModel = (data) => {
     if (!data) {
       return data;
     }
@@ -12,10 +12,10 @@ module.exports = (FlowGrowth) => {
     const timespan = getTimespan(model) * 12;
     model.price = toFixedValueLength(model.price, timespan);
     model.quantity = toFixedValueLength(model.quantity, timespan);
-    return new FlowGrowth(model);
+    return new FlowForecast(model);
   };
 
-  FlowGrowth.mapModelToData = (model) => {
+  FlowForecast.mapModelToData = (model) => {
     if (!model) {
       return model;
     }

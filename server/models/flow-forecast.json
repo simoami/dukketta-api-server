@@ -1,5 +1,5 @@
 {
-  "name": "flow-growth",
+  "name": "flow-forecast",
   "base": "PersistedModel",
   "replaceOnPUT": false,
   "mixins": {

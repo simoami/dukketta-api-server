@@ -17,8 +17,8 @@
         "deleteById",
         "get_Pricing",
         "update_Pricing",
-        "get_Growth",
-        "update_Growth",
+        "get_Forecast",
+        "update_Forecast",
         "get_Seasonality",
         "update_Seasonality",
         "rearrangeById",
@@ -80,8 +80,8 @@
         "invoice": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
       }
     },
-    "growth": {
-      "type": "flow-growth",
+    "forecast": {
+      "type": "flow-forecast",
       "default": {
         "price": [],
         "quantity": []
@@ -152,8 +152,8 @@
         "deleteById",
         "get_Pricing",
         "update_Pricing",
-        "get_Growth",
-        "update_Growth",
+        "get_Forecast",
+        "update_Forecast",
         "get_Seasonality",
         "update_Seasonality",
         "rearrangeById",
