@@ -12,7 +12,7 @@ module.exports = (Report) => {
 
   function getFlowContainerById(id) {
     const { Flow } = app.models;
-    return Flow.findById(id)
+    return Flow.findById(id, { include: ['assembly', 'entity'] })
       .then(flow => ({ flow: flow.toJSON() }));
   }
 
@@ -20,7 +20,7 @@ module.exports = (Report) => {
     const { Flow, Project } = app.models;
 
     return Promise.props({
-      flows: Flow.find({ where: { projectId } }),
+      flows: Flow.find({ where: { projectId }, include: ['assembly', 'entity'] }),
       project: Project.findById(projectId)
     }).then(result => ({
       project: result.project.toJSON(),
