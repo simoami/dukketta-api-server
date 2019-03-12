@@ -13,7 +13,7 @@ module.exports = (Report) => {
   function getFlowContainerById(id) {
     const { Flow } = app.models;
     return Flow.findById(id, { include: ['assembly', 'entity'] })
-      .then(flow => ({ flow: flow.toJSON() }));
+      .then(flow => ({ flow: pruneFlow(flow.toJSON()) }));
   }
 
   function getFlowContainersByProjectId(projectId) {
@@ -24,10 +24,71 @@ module.exports = (Report) => {
       project: Project.findById(projectId)
     }).then(result => ({
       project: result.project.toJSON(),
-      flows: result.flows.map(flow => flow.toJSON())
+      flows: result.flows.map(flow => pruneFlow(flow.toJSON()))
     }));
   }
 
+  function pruneFlow(flow) {
+    const {
+      id,
+      name,
+      type,
+      cashFlow,
+      profitLoss,
+      profitLossSubcategory,
+      balanceSheet,
+      balanceSheetSubcategory,
+      projectId,
+      entityId,
+      assemblyId,
+      sortOrder,
+      pricing,
+      forecast,
+      seasonality,
+      createdAt,
+      entity: {
+        name: entityName,
+        createdAt: entityCreatedAt,
+        sortOrder: entitySortOrder
+      },
+      assembly: {
+        name: assembyName,
+        createdAt: assemblyCreatedAt,
+        sortOrder: assemblySortOrder
+      }
+    } = flow;
+
+    return {
+      id,
+      name,
+      type,
+      cashFlow,
+      profitLoss,
+      profitLossSubcategory,
+      balanceSheet,
+      balanceSheetSubcategory,
+      projectId,
+      entityId,
+      assemblyId,
+      sortOrder,
+      pricing,
+      forecast,
+      seasonality,
+      createdAt,
+      entity: {
+        id: entityId,
+        name: entityName,
+        createdAt: entityCreatedAt,
+        sortOrder: entitySortOrder
+      },
+      assembly: {
+        id: assemblyId,
+        name: assembyName,
+        createdAt: assemblyCreatedAt,
+        sortOrder: assemblySortOrder
+      }
+    };
+  }
   Report.getBalanceSheet = (modelType, id, period, minYears) => {
 
     const reportingService = app.get('reportingService');
