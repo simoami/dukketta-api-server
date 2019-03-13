@@ -9,7 +9,7 @@ module.exports = (FlowForecast) => {
     model.price = data.price || [];
     model.quantity = data.quantity || [];
 
-    const timespan = getTimespan(model) * 12;
+    const timespan = getTimespan(model);
     model.price = toFixedValueLength(model.price, timespan);
     model.quantity = toFixedValueLength(model.quantity, timespan);
     return new FlowForecast(model);
@@ -19,7 +19,7 @@ module.exports = (FlowForecast) => {
     if (!model) {
       return model;
     }
-    const timespan = getTimespan(model) * 12;
+    const timespan = getTimespan(model);
     const data = {};
 
     data.price = toFixedValueLength(model.price, timespan);
@@ -51,7 +51,7 @@ module.exports = (FlowForecast) => {
   function getTimespan(model) {
 
     const len = maxLen(model);
-    return (len > 0 ? Math.ceil(len / 12) : 1);
+    return Math.max(len, 10); // 10 years min
   }
 
   function getZeroArray(size) {
