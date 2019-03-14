@@ -68,6 +68,10 @@
       "type": "number",
       "default": 0
     },
+    "startOffset": {
+      "type": "string",
+      "default": 0
+    },
     "sortOrder": {
       "type": "number",
       "default": 0
