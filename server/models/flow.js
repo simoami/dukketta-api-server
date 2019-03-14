@@ -678,7 +678,7 @@ module.exports = (Flow) => {
     model.balanceSheet = data.balanceSheet;
     model.balanceSheetSubcategory = data.balanceSheetSubcategory;
     model.assetUsefulLife = data.assetUsefulLife || 0;
-    model.startOffset = data.startOffset || 0;
+    model.startPeriod = data.startPeriod || 0;
     model.assemblyId = data.assemblyId;
     model.entityId = data.entityId;
     model.projectId = data.projectId;
@@ -711,7 +711,7 @@ module.exports = (Flow) => {
     data.balanceSheet = model.balanceSheet;
     data.balanceSheetSubcategory = model.balanceSheetSubcategory;
     data.assetUsefulLife = model.assetUsefulLife || 0;
-    data.startOffset = model.startOffset || 0;
+    data.startPeriod = model.startPeriod || 0;
     data.assemblyId = model.assemblyId;
     data.entityId = model.entityId;
     data.projectId = model.projectId;
