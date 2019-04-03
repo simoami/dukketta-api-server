@@ -56,7 +56,6 @@ jobs:
             gcloud --quiet config set container/cluster $GOOGLE_CLUSTER_NAME
             gcloud config set compute/zone $GOOGLE_COMPUTE_ZONE
             gcloud --quiet container clusters get-credentials $GOOGLE_CLUSTER_NAME
-
       - setup_remote_docker
       - run:
           name: Build and push docker image
@@ -82,7 +81,6 @@ jobs:
             echo 'export REPO_NAME="$ORG_NAME/$APP_NAME"' >> $BASH_ENV
             echo 'export IMAGE_NAME="$REPO_NAME:$CIRCLE_BRANCH"' >> $BASH_ENV
             echo 'export REGISTRY_IMAGE_NAME="$REGISTRY_URL/$GOOGLE_PROJECT_ID/$APP_NAME"' >> $BASH_ENV
-
       - run:
           name: Setup Google Cloud SDK
           command: |
@@ -93,7 +91,6 @@ jobs:
             gcloud --quiet config set container/cluster $GOOGLE_CLUSTER_NAME
             gcloud config set compute/zone $GOOGLE_COMPUTE_ZONE
             gcloud --quiet container clusters get-credentials $GOOGLE_CLUSTER_NAME
-
       - setup_remote_docker
       - run:
           name: Deploy to Dev
@@ -151,9 +148,9 @@ jobs:
       - anchore/parse_reports
 
 workflows:
-  build_test_deploy:
+  version: 2
+  build-deploy:
     jobs:
-      - test
       - build
       - local_image_scan
           requires:
