@@ -57,12 +57,24 @@ jobs:
             gcloud config set compute/zone $GOOGLE_COMPUTE_ZONE
             gcloud --quiet container clusters get-credentials $GOOGLE_CLUSTER_NAME
       - setup_remote_docker
+      - attach_workspace:
+          at: /home/circleci/workspace/
+      - run:
+          name: Check env
+          command: |
+            env
+            ls -l ~
+            ls -l /home/circleci/workspace/
+      - run:
+          name: Load Docker image layer cache
+          command: |
+            docker load -i "/home/circleci/workspace/caches/image.tar" || true
       - run:
           name: Build docker image
           command: |
             bin/build.sh $APP_NAME
       - run:
-          name: Push docker image
+          name: Save docker image
           command: |
             rm -rf /home/circleci/workspace/caches/
             mkdir -p /home/circleci/workspace/caches/
@@ -148,7 +160,6 @@ jobs:
   local_image_scan:
     executor: anchore/anchore_engine
     steps:
-      - setup_remote_docker
       - attach_workspace:
           at: /home/circleci/workspace/
       - run:
