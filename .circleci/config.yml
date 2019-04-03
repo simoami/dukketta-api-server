@@ -1,4 +1,6 @@
 version: 2
+orbs:
+  anchore: anchore/anchore-engine@1.0.0
 jobs:
   build_test:
     docker:
@@ -71,18 +73,29 @@ jobs:
 #            envsubst < ${HOME}/project/k8s.yml > ${HOME}/patched_k8s.yml
 #            kubectl apply -f ${HOME}/patched_k8s.yml
 #            kubectl rollout status deployment/${APP_NAME}
+  local_image_scan:
+    executor: anchore/anchore_engine
+    steps:
+      - checkout
+      - anchore/analyze_local_image:
+          image_name: $IMAGE_NAME
+          timeout: '500'
+          analysis_fail: True
 
 workflows:
   version: 2
   build_test_deploy:
     jobs:
       - build_test
+      - local_image_scan
+        requires:
+          - build_test
       - deploy_to_dev:
           requires:
             - build_test
+            - local_image_scan
           filters:
             branches:
               only:
                 - develop
                 - master
-
