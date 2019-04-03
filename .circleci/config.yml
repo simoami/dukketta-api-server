@@ -128,9 +128,9 @@ jobs:
             docker load -i "/home/circleci/workspace/caches/${CIRCLE_PROJECT_REPONAME}.tar" || true
 
       - anchore/analyze_local_image:
-          image_name: $IMAGE_NAME:$CIRCLE_BRANCH
+          image_name: $IMAGE_NAME
           timeout: '500'
-          policy_failure: True
+          policy_failure: False
       - anchore/parse_reports
 
 workflows:
