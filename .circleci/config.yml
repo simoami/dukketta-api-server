@@ -63,6 +63,8 @@ jobs:
             if [[ -e ~/docker/image.tar ]]; then docker load -i ~/docker/image.tar; fi
             bin/build.sh $APP_NAME
             mkdir -p ~/docker; docker save $IMAGE_NAME > ~/docker/image.tar
+      - persist_to_workspace:
+          root: /home/circleci/workspace/
 
   deploy-dev:
     docker:
@@ -140,9 +142,16 @@ jobs:
   local_image_scan:
     executor: anchore/anchore_engine
     steps:
-      - checkout
+      - setup_remote_docker
+      - attach_workspace:
+          at: /home/circleci/workspace/
+      - run:
+          name: Load Docker image layer cache
+          command: |
+            if [[ -e ~/docker/image.tar ]]; then docker load -i ~/docker/image.tar; fi
+
       - anchore/analyze_local_image:
-          image_name: $IMAGE_NAME
+          image_name: $IMAGE_NAME:$BRANCH-latest
           timeout: '500'
           policy_failure: True
       - anchore/parse_reports
