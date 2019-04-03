@@ -138,7 +138,8 @@ jobs:
 #      - setup_load_docker_image
 #      - setup_attach_workspace
       - checkout
-      - command: docker build -t ${CIRCLE_PROJECT_REPONAME}:ci .
+      - run:
+          command: docker build -t ${CIRCLE_PROJECT_REPONAME}:ci .
       - anchore/analyze_local_image:
           image_name: ${CIRCLE_PROJECT_REPONAME}:ci
           timeout: '500'
