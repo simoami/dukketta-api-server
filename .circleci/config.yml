@@ -153,14 +153,17 @@ workflows:
     jobs:
       - build
       - local_image_scan:
-          requires: build
+          requires:
+            - build
       - deploy-dev:
-          requires: local_image_scan
+          requires:
+            - local_image_scan
           filters:
             branches:
               only: develop
       - deploy-prod:
-          requires: local_image_scan
+          requires:
+            - local_image_scan
           filters:
             branches:
               only: master
