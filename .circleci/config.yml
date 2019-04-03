@@ -9,7 +9,7 @@ commands:
           command: |
             docker load -i "/home/circleci/workspace/caches/${CIRCLE_PROJECT_REPONAME}-ci.tar" || true
 
-  setup_attach_workspace
+  setup_attach_workspace:
     description: Load Docker image layer cache
     steps:
       - attach_workspace:
