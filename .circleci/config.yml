@@ -57,12 +57,12 @@ jobs:
             gcloud config set compute/zone $GOOGLE_COMPUTE_ZONE
             gcloud --quiet container clusters get-credentials $GOOGLE_CLUSTER_NAME
       - setup_remote_docker
+      - attach_workspace:
+          at: /home/circleci/workspace/
       - run:
           name: Load Docker image layer cache
           command: |
             docker load -i "/home/circleci/workspace/caches/${CIRCLE_PROJECT_REPONAME}-ci.tar" || true
-      - attach_workspace:
-          at: /home/circleci/workspace/
       - run:
           name: Build docker image
           command: |
@@ -106,12 +106,12 @@ jobs:
             gcloud config set compute/zone $GOOGLE_COMPUTE_ZONE
             gcloud --quiet container clusters get-credentials $GOOGLE_CLUSTER_NAME
       - setup_remote_docker
+      - attach_workspace:
+          at: /home/circleci/workspace/
       - run:
           name: Load Docker image layer cache
           command: |
             docker load -i "/home/circleci/workspace/caches/${CIRCLE_PROJECT_REPONAME}-ci.tar" || true
-      - attach_workspace:
-          at: /home/circleci/workspace/
       - run:
           name: Deploy
           command: bin/deploy.sh $APP_NAME
@@ -133,12 +133,12 @@ jobs:
             echo 'export ORG_NAME="dukketta"' >> $BASH_ENV
             echo 'export REPO_NAME="$ORG_NAME/$APP_NAME"' >> $BASH_ENV
             echo 'export IMAGE_NAME="$REPO_NAME:$CIRCLE_BRANCH"' >> $BASH_ENV
+      - attach_workspace:
+          at: /home/circleci/workspace/
       - run:
           name: Load Docker image layer cache
           command: |
             docker load -i "/home/circleci/workspace/caches/${CIRCLE_PROJECT_REPONAME}-ci.tar" || true
-      - attach_workspace:
-          at: /home/circleci/workspace/
       - anchore/analyze_local_image:
           image_name: $IMAGE_NAME
           timeout: '500'
