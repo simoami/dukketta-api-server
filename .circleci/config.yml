@@ -58,13 +58,19 @@ jobs:
             gcloud --quiet container clusters get-credentials $GOOGLE_CLUSTER_NAME
       - setup_remote_docker
       - run:
-          name: Build and push docker image
+          name: Build docker image
           command: |
-            if [[ -e ~/docker/image.tar ]]; then docker load -i ~/docker/image.tar; fi
             bin/build.sh $APP_NAME
-            mkdir -p ~/docker; docker save $IMAGE_NAME > ~/docker/image.tar
+      - run:
+          name: Push docker image
+          command: |
+            rm -rf /home/circleci/workspace/caches/
+            mkdir -p /home/circleci/workspace/caches/
+            docker save -o "/home/circleci/workspace/caches/image.tar" ${IMAGE_NAME}
       - persist_to_workspace:
           root: /home/circleci/workspace/
+          paths:
+            - caches/*
 
   deploy-dev:
     docker:
@@ -146,9 +152,15 @@ jobs:
       - attach_workspace:
           at: /home/circleci/workspace/
       - run:
+          name: Check env
+          command: |
+            env
+            ls -l ~
+            ls -l /home/circleci/workspace/
+      - run:
           name: Load Docker image layer cache
           command: |
-            if [[ -e ~/docker/image.tar ]]; then docker load -i ~/docker/image.tar; fi
+            docker load -i "/home/circleci/workspace/caches/image.tar" || true
 
       - anchore/analyze_local_image:
           image_name: $IMAGE_NAME:$BRANCH-latest
