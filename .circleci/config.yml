@@ -1,13 +1,19 @@
 # Define YAML anchors
-aliases:
-  &load_docker_image
-  run:
-    name: Load Docker image layer cache
-    command: |
-      docker load -i "/home/circleci/workspace/caches/${CIRCLE_PROJECT_REPONAME}-ci.tar" || true
-  &attach_workspace
-  attach_workspace:
-    at: /home/circleci/workspace/
+
+commands:
+  setup_load_docker_image:
+    description: Load Docker image layer cache
+    steps:
+      - run:
+          name: Load Docker image layer cache
+          command: |
+            docker load -i "/home/circleci/workspace/caches/${CIRCLE_PROJECT_REPONAME}-ci.tar" || true
+
+  setup_attach_workspace
+    description: Load Docker image layer cache
+    steps:
+      - attach_workspace:
+        at: /home/circleci/workspace/
 
 # Start circleci configuration
 version: 2.1
@@ -70,8 +76,8 @@ jobs:
             gcloud --quiet container clusters get-credentials $GOOGLE_CLUSTER_NAME
       - setup_remote_docker:
           docker_layer_caching: true
-      - *attach_workspace
-      - *load_docker_image
+      - setup_load_docker_image
+      - setup_attach_workspace
       - run:
           name: Build docker image
           command: |
@@ -129,8 +135,8 @@ jobs:
   local_image_scan:
     executor: anchore/anchore_engine
     steps:
-#      - <<: *attach_workspace
-#      - <<: *load_docker_image
+#      - setup_load_docker_image
+#      - setup_attach_workspace
       - checkout
       - command: docker build -t ${CIRCLE_PROJECT_REPONAME}:ci .
       - anchore/analyze_local_image:
