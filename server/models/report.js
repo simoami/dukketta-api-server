@@ -16,11 +16,13 @@ module.exports = (Report) => {
       .then(flow => ({ flow: pruneFlow(flow.toJSON()) }));
   }
 
-  function getFlowContainersByProjectId(projectId) {
+  function getFlowContainersByProjectId(projectId, scope) {
     const { Flow, Project } = app.models;
 
+    const flowQuery = scope ? { where: { projectId, entityId: scope }, include: ['assembly', 'entity'] } :
+      { where: { projectId }, include: ['assembly', 'entity'] };
     return Promise.props({
-      flows: Flow.find({ where: { projectId }, include: ['assembly', 'entity'] }),
+      flows: Flow.find(flowQuery),
       project: Project.findById(projectId)
     }).then(result => ({
       project: result.project.toJSON(),
@@ -91,7 +93,7 @@ module.exports = (Report) => {
       }
     };
   }
-  Report.getBalanceSheet = (modelType, id, period, minYears) => {
+  Report.getBalanceSheet = (modelType, id, period, scope, minYears) => {
 
     const reportingService = app.get('reportingService');
 
@@ -111,7 +113,7 @@ module.exports = (Report) => {
     let fn;
     if (modelType === 'project') {
 
-      fn = getFlowContainersByProjectId(id);
+      fn = getFlowContainersByProjectId(id, scope);
     } else {
 
       fn = getFlowContainerById(id);
@@ -135,7 +137,7 @@ module.exports = (Report) => {
     });
   };
 
-  Report.getCashFlow = (modelType, id, period, minYears) => {
+  Report.getCashFlow = (modelType, id, period, scope, minYears) => {
 
     const reportingService = app.get('reportingService');
 
@@ -155,7 +157,7 @@ module.exports = (Report) => {
     let fn;
     if (modelType === 'project') {
 
-      fn = getFlowContainersByProjectId(id);
+      fn = getFlowContainersByProjectId(id, scope);
     } else {
 
       fn = getFlowContainerById(id);
@@ -179,7 +181,7 @@ module.exports = (Report) => {
     });
   };
 
-  Report.getProfitLoss = (modelType, id, period, minYears) => {
+  Report.getProfitLoss = (modelType, id, period, scope, minYears) => {
 
     const reportingService = app.get('reportingService');
 
@@ -199,7 +201,7 @@ module.exports = (Report) => {
     let fn;
     if (modelType === 'project') {
 
-      fn = getFlowContainersByProjectId(id);
+      fn = getFlowContainersByProjectId(id, scope);
     } else {
 
       fn = getFlowContainerById(id);
@@ -249,6 +251,13 @@ module.exports = (Report) => {
         }
       },
       {
+        'arg': 'scope',
+        'type': 'string',
+        'http': {
+          'source': 'query'
+        }
+      },
+      {
         'arg': 'minYears',
         'type': 'number',
         'http': {
@@ -290,6 +299,13 @@ module.exports = (Report) => {
         }
       },
       {
+        'arg': 'scope',
+        'type': 'string',
+        'http': {
+          'source': 'query'
+        }
+      },
+      {
         'arg': 'minYears',
         'type': 'number',
         'http': {
@@ -325,6 +341,13 @@ module.exports = (Report) => {
       },
       {
         'arg': 'period',
+        'type': 'string',
+        'http': {
+          'source': 'query'
+        }
+      },
+      {
+        'arg': 'scope',
         'type': 'string',
         'http': {
           'source': 'query'
