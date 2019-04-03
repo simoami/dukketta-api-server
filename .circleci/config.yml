@@ -151,7 +151,10 @@ workflows:
   version: 2
   build-deploy:
     jobs:
-      - build
+      - test
+      - build:
+          requires:
+            - test
       - local_image_scan:
           requires:
             - build
