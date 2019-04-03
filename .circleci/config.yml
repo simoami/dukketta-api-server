@@ -120,6 +120,8 @@ jobs:
             gcloud config set compute/zone $GOOGLE_COMPUTE_ZONE
             gcloud --quiet container clusters get-credentials $GOOGLE_CLUSTER_NAME
       - setup_remote_docker
+      - setup_load_docker_image
+      - setup_attach_workspace
       - run:
           name: Deploy
           command: bin/deploy.sh $APP_NAME
