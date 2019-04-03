@@ -73,8 +73,6 @@ jobs:
             rm -rf /home/circleci/workspace/caches/
             mkdir -p /home/circleci/workspace/caches/
             docker save -o "/home/circleci/workspace/caches/${CIRCLE_PROJECT_REPONAME}-ci.tar" ${IMAGE_NAME}
-            docker images
-            docker ps
       - persist_to_workspace:
           root: /home/circleci/workspace/
           paths:
@@ -114,8 +112,6 @@ jobs:
           name: Load Docker image layer cache
           command: |
             docker load -i "/home/circleci/workspace/caches/${CIRCLE_PROJECT_REPONAME}-ci.tar" || true
-            docker images
-            docker ps
       - run:
           name: Deploy
           command: bin/deploy.sh $APP_NAME

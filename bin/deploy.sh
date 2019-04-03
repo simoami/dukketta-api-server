@@ -13,11 +13,10 @@ function deploy {
     IMAGE_NAME=dukketta/$APP_NAME:$BRANCH
     REGISTRY_IMAGE_NAME=$REGISTRY_URL/$GOOGLE_PROJECT_ID/$APP_NAME
 
-    echo $IMAGE_NAME
-    echo $REGISTRY_IMAGE_NAME
-
     gcloud auth print-access-token | docker login -u oauth2accesstoken --password-stdin https://$REGISTRY_URL
-    docker push $REGISTRY_IMAGE_NAME:$BRANCH-$HASH
+    docker tag $IMAGE_NAME $REGISTRY_IMAGE_NAME:$BRANCH-$HASH
+    docker tag $IMAGE_NAME $REGISTRY_IMAGE_NAME:$BRANCH
+    docker push $IMAGE_NAME
 
     # Create namespace if it doesn't exist
     kubectl get ns $NAMESPACE || kubectl create ns $NAMESPACE
