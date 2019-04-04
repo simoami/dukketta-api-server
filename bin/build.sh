@@ -16,7 +16,7 @@ function build {
       --build-arg BUILD_DATE=`date -u +”%Y-%m-%dT%H:%M:%SZ”` \
       --rm=false -t $IMAGE_NAME .
     docker tag $IMAGE_NAME $REGISTRY_IMAGE_NAME:$BRANCH-$HASH
-    docker tag $IMAGE_NAME $REGISTRY_IMAGE_NAME:$BRANCH
+    docker tag $IMAGE_NAME $REGISTRY_IMAGE_NAME:$BRANCH-latest
   )
 }
 
