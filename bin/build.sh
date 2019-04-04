@@ -15,6 +15,8 @@ function build {
       --build-arg COMMIT_REF=${HASH} \
       --build-arg BUILD_DATE=`date -u +”%Y-%m-%dT%H:%M:%SZ”` \
       --rm=false -t $IMAGE_NAME .
+    docker tag $IMAGE_NAME $REGISTRY_IMAGE_NAME:$BRANCH-$HASH
+    docker tag $IMAGE_NAME $REGISTRY_IMAGE_NAME:$BRANCH
   )
 }
 
