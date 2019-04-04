@@ -33,6 +33,7 @@ jobs:
       - image: google/cloud-sdk
     steps:
       - checkout
+      - setup_remote_docker
       - run:
           name: Add Environment variables
           command: |
@@ -56,7 +57,6 @@ jobs:
             gcloud --quiet config set container/cluster $GOOGLE_CLUSTER_NAME
             gcloud config set compute/zone $GOOGLE_COMPUTE_ZONE
             gcloud --quiet container clusters get-credentials $GOOGLE_CLUSTER_NAME
-      - setup_remote_docker
       - attach_workspace:
           at: /home/circleci/workspace/
       - run:
@@ -83,6 +83,7 @@ jobs:
       - image: google/cloud-sdk
     steps:
       - checkout
+      - setup_remote_docker
       - run:
           name: Add Environment variables
           command: |
@@ -105,7 +106,6 @@ jobs:
             gcloud --quiet config set container/cluster $GOOGLE_CLUSTER_NAME
             gcloud config set compute/zone $GOOGLE_COMPUTE_ZONE
             gcloud --quiet container clusters get-credentials $GOOGLE_CLUSTER_NAME
-      - setup_remote_docker
       - attach_workspace:
           at: /home/circleci/workspace/
       - run:
