@@ -93,7 +93,9 @@ module.exports = (Report) => {
       }
     };
   }
-  Report.getBalanceSheet = (modelType, id, period, scope, minYears) => {
+  Report.getBalanceSheet = (modelType, id, period, scope, minYears, req) => {
+
+    req.setTimeout(0);
 
     const reportingService = app.get('reportingService');
 
@@ -137,7 +139,9 @@ module.exports = (Report) => {
     });
   };
 
-  Report.getCashFlow = (modelType, id, period, scope, minYears) => {
+  Report.getCashFlow = (modelType, id, period, scope, minYears, req) => {
+
+    req.setTimeout(0);
 
     const reportingService = app.get('reportingService');
 
@@ -181,7 +185,9 @@ module.exports = (Report) => {
     });
   };
 
-  Report.getProfitLoss = (modelType, id, period, scope, minYears) => {
+  Report.getProfitLoss = (modelType, id, period, scope, minYears, req) => {
+
+    req.setTimeout(0);
 
     const reportingService = app.get('reportingService');
 
@@ -263,6 +269,13 @@ module.exports = (Report) => {
         'http': {
           'source': 'query'
         }
+      },
+      {
+        'arg': 'req',
+        'type': 'object',
+        'http': {
+          'source': 'req'
+        }
       }
     ],
     'returns': {
@@ -311,6 +324,13 @@ module.exports = (Report) => {
         'http': {
           'source': 'query'
         }
+      },
+      {
+        'arg': 'req',
+        'type': 'object',
+        'http': {
+          'source': 'req'
+        }
       }
     ],
     'returns': {
@@ -358,6 +378,13 @@ module.exports = (Report) => {
         'type': 'number',
         'http': {
           'source': 'query'
+        }
+      },
+      {
+        'arg': 'req',
+        'type': 'object',
+        'http': {
+          'source': 'req'
         }
       }
     ],
