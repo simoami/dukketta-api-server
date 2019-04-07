@@ -83,7 +83,6 @@
       "model": "project",
       "foreignKey": "userId",
       "scope": {
-        "include": "entities",
         "order": "createdAt ASC"
       }
     }

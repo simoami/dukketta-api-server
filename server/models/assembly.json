@@ -44,9 +44,6 @@
     }
   },
   "scope": {
-    "include": [
-      "flows"
-    ],
     "order": "sortOrder ASC, createdAt ASC"
   },
   "validations": [],

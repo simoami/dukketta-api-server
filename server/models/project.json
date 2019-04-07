@@ -11,6 +11,7 @@
     "DisableAllMethods": {
       "expose": [
         "create",
+        "find",
         "findById",
         "replace",
         "patchAttributes",
@@ -51,6 +52,10 @@
     },
     "currency": {
       "type": "string"
+    },
+    "forecastYears": {
+      "type": "number",
+      "default": 1
     },
     "templateId": {
       "type": "string"
