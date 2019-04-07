@@ -28,7 +28,8 @@ module.exports = (Project) => {
     ctx.query.where = ctx.query.where || {};
     const { accessToken } = ctx.options;
     if (accessToken && accessToken.userId) {
-      ctx.query.where.userId = accessToken.userId;
+      // TODO restore to limit access to owner or authorized
+      // ctx.query.where.userId = accessToken.userId;
       next();
       return;
     }
