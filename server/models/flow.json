@@ -76,6 +76,10 @@
       "type": "number",
       "default": 0
     },
+    "disabled": {
+      "type": "boolean",
+      "default": false
+    },
     "pricing": {
       "type": "flow-pricing",
       "default": {

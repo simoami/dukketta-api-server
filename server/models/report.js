@@ -19,8 +19,8 @@ module.exports = (Report) => {
   function getFlowContainersByProjectId(projectId, scope) {
     const { Flow, Project } = app.models;
 
-    const flowQuery = scope ? { where: { projectId, entityId: scope }, include: ['assembly', 'entity'] } :
-      { where: { projectId }, include: ['assembly', 'entity'] };
+    const flowQuery = scope ? { where: { projectId, entityId: scope, disabled: { neq: true } }, include: ['assembly', 'entity'] } :
+      { where: { projectId, disabled: { neq: true } }, include: ['assembly', 'entity'] };
     return Promise.props({
       flows: Flow.find(flowQuery),
       project: Project.findById(projectId)
