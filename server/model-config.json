@@ -72,5 +72,9 @@
   "report": {
     "dataSource": null,
     "public": true
+  },
+  "project-template": {
+    "dataSource": "nosqlDS",
+    "public": true
   }
 }
