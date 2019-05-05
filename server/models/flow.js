@@ -9,7 +9,7 @@ module.exports = (Flow) => {
   Promise.promisifyAll(request);
 
   // Validations
-  Flow.validatesInclusionOf('type', { in: ['inflow', 'outflow'] });
+  Flow.validatesInclusionOf('type', { in: ['inflow', 'outflow', 'loan'] });
   Flow.validatesInclusionOf('cashFlow', { in: ['operating', 'investing', 'financing'], message: 'is not allowed' });
   Flow.validatesInclusionOf('profitLoss', { in: ['direct', 'indirect', 'interest', 'other', 'taxes', 'dividends', 'none'], message: 'is not allowed' });
   Flow.validatesInclusionOf('balanceSheet', { in: ['assets', 'liabilities', 'equity', 'retained-earnings'], message: 'is not allowed' });
@@ -688,7 +688,7 @@ module.exports = (Flow) => {
     model.pricing = FlowPricing.mapDataToModel(data.pricing);
     model.forecast = FlowForecast.mapDataToModel(data.forecast);
     model.seasonality = data.seasonality || [];
-
+    model.loanData = data.loanData;
     return new Flow(model);
   };
 
@@ -721,6 +721,7 @@ module.exports = (Flow) => {
     data.pricing = FlowPricing.mapModelToData(model.pricing);
     data.forecast = FlowForecast.mapModelToData(model.forecast);
     data.seasonality = model.seasonality || [];
+    data.loanData = model.loanData;
     return data;
   };
 };

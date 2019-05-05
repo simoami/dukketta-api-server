@@ -48,6 +48,7 @@ module.exports = (Report) => {
       pricing,
       forecast,
       seasonality,
+      loanData,
       createdAt,
       entity: {
         name: entityName,
@@ -78,6 +79,7 @@ module.exports = (Report) => {
       pricing,
       forecast,
       seasonality,
+      loanData,
       createdAt,
       entity: {
         id: entityId,
