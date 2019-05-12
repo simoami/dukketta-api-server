@@ -263,7 +263,7 @@ module.exports = (UserModel) => {
     };
     sgMail.send(msg)
       .then(() => {
-        app.log(`[Email] Password Reset sent to ${fullName} <${info.email}> with token: ${info.accessToken.id}`);
+        app.log.info(`[Email] Password Reset sent to ${fullName} <${info.email}> with token: ${info.accessToken.id}`);
       })
       .catch((error) => {
         app.log.error('[Email] Error sending Password Reset', error.toString());
