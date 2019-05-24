@@ -12,8 +12,11 @@ module.exports = (Report) => {
 
   function getFlowContainerById(id) {
     const { Flow } = app.models;
-    return Flow.findById(id, { include: ['assembly', 'entity'] })
-      .then(flow => ({ flow: pruneFlow(flow.toJSON()) }));
+    return Flow.findById(id, { include: ['assembly', 'entity', 'project'] })
+      .then(result => ({
+        project: result.toJSON().project,
+        flow: pruneFlow(result.toJSON())
+      }));
   }
 
   function getFlowContainersByProjectId(projectId, scope) {
