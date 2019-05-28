@@ -236,6 +236,26 @@ module.exports = (Report) => {
     });
   };
 
+  Report.getLoanAmortizationSchedule = (data) => {
+
+    const reportingService = app.get('reportingService');
+    const url = `${reportingService.url}/reporting/amortizationSchedule`;
+    const options = {
+      json: data,
+      headers: {
+        'content-type': 'application/json'
+      }
+    };
+    return request.postAsync(url, options)
+      .then((res) => {
+        if (res.statusCode >= 300) {
+          return common.errorResponse(res.statusCode);
+        }
+        return res.body;
+      });
+
+  };
+
   // Rest Remoting Definitions
 
   Report.remoteMethod('getBalanceSheet', {
@@ -400,6 +420,26 @@ module.exports = (Report) => {
     'http': {
       'verb': 'get',
       'path': '/profitLoss/:modelType/:id'
+    }
+  });
+
+  Report.remoteMethod('getLoanAmortizationSchedule', {
+    'accepts': [
+      {
+        'arg': 'data',
+        'type': 'object',
+        'http': {
+          'source': 'body'
+        }
+      }
+    ],
+    'returns': {
+      'root': true,
+      'type': 'object'
+    },
+    'http': {
+      'verb': 'post',
+      'path': '/amortizationSchedule'
     }
   });
 
