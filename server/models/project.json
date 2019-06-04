@@ -57,6 +57,10 @@
       "type": "number",
       "default": 1
     },
+    "fiscalStartMonth": {
+      "type": "number",
+      "default": 1
+    },
     "templateId": {
       "type": "string"
     }
