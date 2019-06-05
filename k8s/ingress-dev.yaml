@@ -1,0 +1,20 @@
+apiVersion: extensions/v1beta1
+kind: Ingress
+metadata:
+  name: dukketta-ingress
+  namespace: default
+  annotations:
+    kubernetes.io/ingress.allow-http: "false"
+spec:
+  rules:
+    - host: app.dev.dukketta.com
+      http:
+        paths:
+          - path: /api/*
+            backend:
+              serviceName: apiserver
+              servicePort: 80
+          - path: /*
+            backend:
+              serviceName: dukketta-ui
+              servicePort: 80

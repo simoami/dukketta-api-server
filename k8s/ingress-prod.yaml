@@ -2,11 +2,12 @@ apiVersion: extensions/v1beta1
 kind: Ingress
 metadata:
   name: dukketta-ingress
+  namespace: production
   annotations:
     kubernetes.io/ingress.allow-http: "false"
 spec:
   rules:
-    - host: app.dev.dukketta.com
+    - host: app.dukketta.com
       http:
         paths:
           - path: /api/*
