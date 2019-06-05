@@ -56,14 +56,6 @@
       "type": "string",
       "required": true
     },
-    "unitPrice": {
-      "type": "number",
-      "default": 0
-    },
-    "initialQuantity": {
-      "type": "number",
-      "default": 0
-    },
     "assetUsefulLife": {
       "type": "number",
       "default": 0
