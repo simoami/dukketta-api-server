@@ -37,20 +37,20 @@ spec:
         # - name: PORT
         #   value: "80"
         ports:
-        - containerPort: 3000
+        - containerPort: 8080
           protocol: TCP
         livenessProbe:
           httpGet:
             path: /
-            port: 3000
+            port: 8080
           initialDelaySeconds: 20
           timeoutSeconds: 20
         resources:
           requests:
-            cpu: 120m
+            cpu: 100m
             memory: 200Mi
           limits:
-            cpu: 180m
+            cpu: 150m
             memory: 280Mi
 ---
 kind: Service
@@ -59,15 +59,11 @@ metadata:
   name: __APPNAME__
   labels:
     app: __APPNAME__
-  annotations:
-    ingress.kubernetes.io/target-proxy: https-target
 spec:
-  type: NodePort
-  sessionAffinity: None
+  type: ClusterIP
   selector:
     app: __APPNAME__
     tier: backend
   ports:
     - name: http
-      port: 80
-      targetPort: 3000
+      port: 8080
