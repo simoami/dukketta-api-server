@@ -12,7 +12,7 @@ ENV NODE_ENV ${NODE_ENV:-production}
 ARG HOST
 ENV HOST ${HOST:-0.0.0.0}
 ARG PORT
-ENV PORT ${PORT:-3000}
+ENV PORT ${PORT:-8080}
 ARG MONGODB_HOST
 ENV MONGODB_PORT ${MONGODB_PORT:-27017}
 ARG MONGODB_DATABASE
@@ -37,7 +37,7 @@ USER node
 
 # Expose ports needed to use Keymetrics.io
 EXPOSE 80 443 43554
-EXPOSE 3000
+EXPOSE 8080
 
 #CMD ["node", "server/server.js"]
 CMD ["pm2-runtime", "start", "ecosystem.config.js"]
