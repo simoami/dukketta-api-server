@@ -1,23 +1,41 @@
-# Api Server
+# Dukketta API Server (first generation)
 
-### Local DynamoDB
+The first Dukketta API, from 2018 to 2019. It was replaced by [dukketta-data-service](https://github.com/simoami/dukketta-data-service).
 
-Download local dynamodb tool from AWS and extract tar file.
+Dukketta is a financial forecasting SaaS. Users build a project for a company, model revenue, costs, financing and cash flows, and get P&L, balance sheet and cash-flow statements by month, quarter and year, with Excel export. Each customer organization is a tenant with its own members, roles and subdomain.
 
-Run DynamoDB
+Stack: Node, LoopBack 3, MongoDB, SendGrid, PM2, Kubernetes (`k8s/`).
+
+## Run locally
+
+Requirements: Node 10, MongoDB.
+
+1. Start MongoDB on `localhost:27017` with a `dukketta` database and user. Connection settings are in `server/datasources.json`.
+2. Install and start:
+   ```
+   npm install
+   npm start
+   ```
+   The API listens on port 3000, with the LoopBack explorer at http://localhost:3000/explorer.
+
+Secrets were removed from this repository's history. Values shown as `***REMOVED***` must be supplied through environment variables or local config.
+
+## Repositories
+
+| Repo | Role |
+| --- | --- |
+| [dukketta-ui](https://github.com/simoami/dukketta-ui) | React front end: projects, model editors, report views |
+| [dukketta-data-service](https://github.com/simoami/dukketta-data-service) | Core API (Node, TypeScript, Fastify, Postgres): tenants, auth, projects, statements |
+| [dukketta-reporting-service](https://github.com/simoami/dukketta-reporting-service) | Python calculation engine that turns models into financial statements |
+| [dukketta-export-service](https://github.com/simoami/dukketta-export-service) | Python service that exports reports to Excel |
+| [dukketta-api-server](https://github.com/simoami/dukketta-api-server) | First-generation API (LoopBack, MongoDB), replaced by data-service |
+| [dukketta-api-testing](https://github.com/simoami/dukketta-api-testing) | Postman/Newman API test suites for the calculation engine |
+
 ```
-cd /path/to/dynamodb
-java -Djava.library.path=./DynamoDBLocal_lib -jar DynamoDBLocal.jar -sharedDb -port 4567
+browser -> dukketta-ui -> data-service (Postgres, Redis) -> reporting-service
+                                                         -> export-service
 ```
 
-Create Tables if first time
-aws dynamodb create-table --table-name user --attribute-definitions AttributeName=id,AttributeType=S AttributeName=email,AttributeType=S --key-schema AttributeName=id,KeyType=HASH AttributeName=email,KeyType=RANGE --provisioned-throughput ReadCapacityUnits=5,WriteCapacityUnits=5 --endpoint-url http://localhost:4567 --region us-west-2
-aws dynamodb create-table --table-name Role --attribute-definitions AttributeName=id,AttributeType=S AttributeName=name,AttributeType=S --key-schema AttributeName=id,KeyType=HASH AttributeName=name,KeyType=RANGE --provisioned-throughput ReadCapacityUnits=5,WriteCapacityUnits=5 --endpoint-url http://localhost:4567 --region us-west-2
-aws dynamodb create-table --table-name RoleMapping --attribute-definitions AttributeName=id,AttributeType=S --key-schema AttributeName=id,KeyType=HASH --provisioned-throughput ReadCapacityUnits=5,WriteCapacityUnits=5 --endpoint-url http://localhost:4567 --region us-west-2
-aws dynamodb create-table --table-name ACL --attribute-definitions AttributeName=id,AttributeType=S AttributeName=model,AttributeType=S --key-schema AttributeName=id,KeyType=HASH AttributeName=model,KeyType=RANGE --provisioned-throughput ReadCapacityUnits=5,WriteCapacityUnits=5 --endpoint-url http://localhost:4567 --region us-west-2
-aws dynamodb create-table --table-name AccessToken --attribute-definitions AttributeName=id,AttributeType=S --key-schema AttributeName=id,KeyType=HASH --provisioned-throughput ReadCapacityUnits=5,WriteCapacityUnits=5 --endpoint-url http://localhost:4567 --region us-west-2
-aws dynamodb create-table --table-name project --attribute-definitions AttributeName=id,AttributeType=S --key-schema AttributeName=id,KeyType=HASH --provisioned-throughput ReadCapacityUnits=5,WriteCapacityUnits=5 --endpoint-url http://localhost:4567 --region us-west-2
-aws dynamodb create-table --table-name entity --attribute-definitions AttributeName=id,AttributeType=S --key-schema AttributeName=id,KeyType=HASH --provisioned-throughput ReadCapacityUnits=5,WriteCapacityUnits=5 --endpoint-url http://localhost:4567 --region us-west-2
-aws dynamodb create-table --table-name assembly --attribute-definitions AttributeName=id,AttributeType=S --key-schema AttributeName=id,KeyType=HASH --provisioned-throughput ReadCapacityUnits=5,WriteCapacityUnits=5 --endpoint-url http://localhost:4567 --region us-west-2
+## License
 
-Start app
+MIT. See [LICENSE](LICENSE).
